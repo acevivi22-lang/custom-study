@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>광야 · 8과목 지도</title>
+<script>(function(){if(window.self===window.top)return;var r=document.documentElement;r.classList.add("embed");try{var t=parent.document.documentElement.getAttribute("data-theme");if(t)r.setAttribute("data-theme",t)}catch(e){}})();</script>
+<style>
+/* 8과목 지도: 화물선 한 척 = 수입물품 한 건. 부분을 누르면 과목 설명. 흑백, 선택한 부분만 먹색으로 칠한다. */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);padding-bottom:env(safe-area-inset-bottom,0px)}
+button{font:inherit;color:inherit}
+.top{background:var(--band) var(--grain);color:var(--band-ink);padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,4vw) 16px}
+.top h1{margin:0;font-family:var(--f-poster);font-weight:400;font-size:28px;line-height:1.1}
+.top p{margin:6px 0 0;opacity:.85;font-size:14px}
+.embed .top{display:none}
+main{padding:18px max(16px,4vw) 60px;max-width:720px;margin:0 auto}
+.formula{font-family:var(--f-mono);font-size:14px;text-align:center;border:1px solid var(--line);background:var(--surface);padding:10px;margin:0 0 12px}
+.formula b{font-weight:600}
+svg{display:block;width:100%;height:auto}
+.pt{cursor:pointer}
+.pt .s{fill:var(--surface);stroke:var(--ink);stroke-width:1.2;transition:fill .2s}
+.pt.on .s{fill:var(--ink)}
+.pt text{fill:var(--ink);font-family:var(--f-body);font-size:12px;font-weight:700}
+.pt.on text.in{fill:var(--bg)}
+.ln{stroke:var(--ink);fill:none}
+.sea{stroke:var(--muted);fill:none;stroke-width:1}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}
+.chips button{min-height:44px;padding:6px 10px;border:1px solid var(--line);background:var(--surface);text-align:left;font-size:14px;cursor:pointer;border-radius:2px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-top:2px solid var(--ink);padding:16px}
+.card h2{margin:0;font-size:22px;font-weight:900}
+.card .bd{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border:1px solid var(--ink);margin-left:8px;vertical-align:4px}
+.card .where{color:var(--muted);font-size:14px;margin-top:2px}
+.card .lb{font-size:12px;color:var(--muted);margin:14px 0 2px;font-weight:700}
+.card p{margin:0;font-size:15px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<header class="top"><h1>8과목 지도</h1><p>배 한 척 = 수입물품 한 건. 부분을 누르면 과목이 뜬다.</p></header>
+<main>
+<div class="formula">관세 = <b>과세가격</b>(관세평가) × <b>세율</b>(관세율표)</div>
+<svg viewBox="0 0 360 230" role="img" aria-label="관세사 8과목을 부분으로 나눈 화물선">
+<path class="sea" d="M0 172 Q20 168 40 172 T80 172 T120 172 T160 172 T200 172 T240 172 T280 172 T320 172 T360 172"/>
+<g class="pt" data-k="5" tabindex="0" role="button" aria-label="항로, 무역실무"><rect x="0" y="176" width="56" height="40" fill="transparent"/><path class="ln" d="M50 182 L4 182 M44 190 L10 190" stroke-width="1.4" stroke-dasharray="4 4"/><text x="6" y="208">⑤ 항로</text></g>
+<g class="pt" data-k="1" tabindex="0" role="button" aria-label="선체, 1차 관세법"><polygon class="s" points="38,140 322,140 302,188 62,188"/><text class="in" x="180" y="168" text-anchor="middle">① 선체</text></g>
+<g class="pt" data-k="2" tabindex="0" role="button" aria-label="용골, 2차 관세법"><rect class="s" x="120" y="190" width="124" height="10"/><text x="182" y="218" text-anchor="middle">② 용골</text></g>
+<g class="pt" data-k="4" tabindex="0" role="button" aria-label="흘수선 눈금, 관세평가"><rect x="302" y="128" width="40" height="64" fill="transparent"/><path class="ln" d="M314 146 L320 146 M313 154 L322 154 M312 162 L320 162 M311 170 L322 170 M309 178 L320 178" stroke-width="1.6"/><text x="326" y="134">④</text></g>
+<g class="pt" data-k="3" tabindex="0" role="button" aria-label="컨테이너 화물, 관세율표"><rect class="s" x="132" y="112" width="40" height="27"/><rect class="s" x="174" y="112" width="40" height="27"/><rect class="s" x="153" y="84" width="40" height="27"/><text class="in" x="173" y="130" text-anchor="middle">③ 화물</text></g>
+<g class="pt" data-k="7" tabindex="0" role="button" aria-label="선미 작은 컨테이너, 내국소비세법"><rect class="s" x="66" y="122" width="26" height="17"/><rect class="s" x="94" y="122" width="26" height="17"/><text x="93" y="115" text-anchor="middle">⑦</text></g>
+<g class="pt" data-k="8" tabindex="0" role="button" aria-label="조타실, 회계학"><rect class="s" x="238" y="94" width="40" height="45"/><rect x="244" y="102" width="28" height="8" class="ln" stroke-width="1"/><text class="in" x="258" y="129" text-anchor="middle">⑧</text></g>
+<g class="pt" data-k="6" tabindex="0" role="button" aria-label="신호 깃발, 무역영어"><rect x="252" y="28" width="46" height="66" fill="transparent"/><path class="ln" d="M262 94 L262 38" stroke-width="1.8"/><polygon class="s" points="263,38 292,46 263,54"/><text x="276" y="68">⑥</text></g>
+</svg>
+<div class="chips" id="chips"></div>
+<div class="card" id="card" aria-live="polite"></div>
+</main>
+<script>
+{
+const D={
+1:["관세법","1차","선체","배 전체의 틀이다. 관세를 누가, 언제, 얼마나 내는지부터 통관, 보세구역, 벌칙까지 모든 규칙이 여기 있다.","객관식 40문항. 법 뼈대에 시행령의 숫자·기간이 함정으로 나온다. FTA특례법도 매년 5~6문항.","다른 모든 과목이 이 선체 위에 실려 있다."],
+2:["관세법","2차","용골 (배 밑 중심뼈)","같은 법이지만 2차에서는 밑바닥에서 배를 똑바로 세우는 뼈대다. 조문을 직접 꺼내 쓸 수 있어야 한다.","외워서 서술. 1차에서 '알아보던' 걸 2차에서는 '써내야' 한다.","1차 관세법 회독이 그대로 2차 서술의 재료가 된다."],
+3:["관세율표","2차","컨테이너 안 화물","이 물건이 무엇인가를 정한다. HS 번호가 정해지면 세율이 정해진다.","97류 호·주 암기, 통칙 적용, 품목분류 서술.","관세 = 과세가격 × 세율. 여기가 '세율' 쪽이다."],
+4:["관세평가","2차","흘수선 눈금","배가 얼마나 가라앉았나, 즉 화물이 얼마짜리인가를 잰다. 그 값이 과세가격이다.","제1~6방법, 가산·공제 요소를 사례로 판단해 서술.","관세 = 과세가격 × 세율. 여기가 '과세가격' 쪽이다."],
+5:["무역실무","2차","배 뒤의 항로","배가 여기 오기까지의 거래 과정이다. 계약, 결제, 운송, 보험, 클레임.","CISG·인코텀즈·신용장·운송조약·해상보험을 비교·사례형으로 서술.","무역영어와 내용이 겹친다. 같은 규칙을 한국어로 깊게 쓴다."],
+6:["무역영어","1차","마스트의 신호 깃발","나라끼리 같은 언어로 주고받는 신호다. 계약서, 신용장, 서류가 다 영어다.","UCP600·CISG·인코텀즈 원문과 무역 서신을 객관식으로.","무역실무의 영어판이다. 지금 기출을 풀면 2차 무역실무도 같이 올라간다."],
+7:["내국소비세법","1차","선미의 작은 컨테이너","관세 말고 세관이 같이 걷는 짐이다. 부가세, 개별소비세, 주세 같은 것들.","객관식. 수입할 때 붙는 세금 구조와 계산.","관세법이 큰 짐이면 이건 옆에 같이 실린 작은 짐이다."],
+8:["회계학","1차","조타실의 항해일지","숫자로 기록하고 계산하는 눈이다. 기업 장부를 읽고 금액을 따지는 감각.","재무회계 + 원가회계 객관식. 1차 과락 위험이 가장 큰 과목.","관세평가에서 가격을 계산할 때도 이 숫자 감각을 쓴다."]};
+const N="①②③④⑤⑥⑦⑧",ch=document.getElementById("chips"),cd=document.getElementById("card");
+Object.keys(D).forEach(k=>{const b=document.createElement("button");b.dataset.k=k;b.textContent=`${N[k-1]} ${D[k][0]} · ${D[k][1]}`;b.onclick=()=>sel(k);ch.appendChild(b)});
+document.querySelectorAll(".pt").forEach(g=>{g.addEventListener("click",()=>sel(g.dataset.k));g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel(g.dataset.k)}})});
+function sel(k){const d=D[k];
+  document.querySelectorAll(".pt").forEach(g=>g.classList.toggle("on",g.dataset.k==k));
+  ch.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k==k));
+  cd.innerHTML=`<h2>${N[k-1]} ${d[0]}<span class="bd">${d[1]}</span></h2><div class="where">${d[2]}</div><div class="lb">무슨 역할</div><p>${d[3]}</p><div class="lb">시험에서는</div><p>${d[4]}</p><div class="lb">다른 과목과의 연결</div><p>${d[5]}</p>`;
+  try{localStorage.setItem("ship-last",k)}catch(e){}}
+let last="1";try{last=localStorage.getItem("ship-last")||"1"}catch(e){}
+sel(D[last]?last:"1");
+}
+</script>
+</body>
+</html>
