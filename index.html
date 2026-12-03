@@ -199,7 +199,7 @@ details.w summary::-webkit-details-marker{display:none}
       </a>
 
       <div class="w span">
-        <div class="wh"><b>12월 완강</b><span>세로 눈금은 오늘까지 계획</span></div>
+        <div class="wh"><b>강의 완강</b><span>세로 눈금은 오늘까지 계획</span></div>
         <div class="race" id="race"></div>
       </div>
 
@@ -234,7 +234,7 @@ const P=window.PLAN;
 const MODS=[
  {id:"pt",g:"p",t:"오늘 계획",ic:"今",src:"plan.html#today",d:"오늘 시간표와 체크"},
  {id:"pp",g:"p",t:"진도",ic:"進",src:"plan.html#progress",d:"강의·회독 진도 입력, 계획 대비"},
- {id:"pw",g:"p",t:"주간표",ic:"週",src:"plan.html#week",d:"12월 주간 목표"},
+ {id:"pw",g:"p",t:"주간표",ic:"週",src:"plan.html#week",d:"주간 목표와 1차까지 큰 흐름"},
  {id:"pc",g:"p",t:"체크포인트",ic:"點",src:"plan.html#checkpoints",d:"시험까지 점검 5회"},
  {id:"pr",g:"p",t:"밀렸을 때",ic:"則",src:"plan.html#rules",d:"줄이는 순서, 최소 버전, 백업"},
  {id:"gc1",g:0,t:"1차 기출",ic:"1",src:"gichul.html#p1",d:"2020~2026 1차 7개년 4과목 1,120문제, 최종 정답 채점과 해설"},
@@ -344,7 +344,7 @@ function wDots(S,T){
   $("#foot").innerHTML=`${wild>0?`<span>광야 <b>${wild}</b>일째</span>`:""}<span>연속 <b>${P.streak(S,T)}</b>일</span><span>채운 날 <b>${filled}</b></span>`;
 }
 function wRace(S,T){
-  const rows=[{n:"회계학",ks:["jm","wg"],max:69},{n:"무역실무",ks:["mu"],max:73},{n:"관세평가",ks:["pg"],max:17}];
+  const rows=[{n:"회계학",ks:["jm","wg"],max:69},{n:"무역실무",ks:["mu"],max:73},{n:"관세평가 남은 강",ks:["pg"],max:17}];
   $("#race").innerHTML=rows.map(r=>{
     const cur=r.ks.reduce((a,k)=>a+S.prog[k],0),e=r.ks.reduce((a,k)=>a+P.expected(k,T),0),dl=Math.round((cur-e)*10)/10;
     const st=Math.abs(dl)<=.5?"":dl>0?` · +${dl}`:` · ${dl}`;
@@ -357,9 +357,9 @@ function wResume(s){
     (p.n!==undefined?`<div class="val">${p.n}<small> / ${p.max}</small></div>`:`<div class="lbl" style="text-align:right">${p.t}</div>`);
 }
 // ── 첫 블록 · 회계학 ──
-// 규칙: 기상 후 첫 공부 블록은 회계학 강의 N강. N = 남은 회계 강의 ÷ 12/15까지 남은 공부일.
+// 규칙: 기상 후 첫 공부 블록은 회계학 강의 N강. N = 남은 회계 강의 ÷ 12/19까지 남은 공부일.
 // 기록은 재무(jm) → 원가(wg) 순으로 계획 진도에 그대로 더해진다. 하루 몫은 그날 처음 연 순간의 진도로 고정.
-const ACC_MAX=69,ACC_DUE="2026-12-15",ACC_DUE2="2027-01-10"; // 12/15 완강, 넘기면 계획의 이월 한도 1/10
+const ACC_MAX=69,ACC_DUE="2026-12-19",ACC_DUE2="2026-12-31"; // 12/3 재계획: 원가 12/19 완강, 넘기면 12/31까지
 const EXP_S="2026-11-23",EXP_E="2026-11-28",EXP_R="2026-11-29"; // 1주 실험(월~토)과 결과 보는 일요일
 const accCur=S=>S.prog.jm+S.prog.wg;
 const studyLeft=(T,due)=>{let n=0;for(let d=new Date(T);P.key(d)<=due;d=P.add(d,1))if(P.isStudy(d))n++;return n};
