@@ -250,6 +250,7 @@ const MODS=[
  {id:"hsm",g:2,t:"관세율표 암기식",ic:"暗",src:"hsm.html",d:"21부 97류 암기식과 류별 호·주, 품목 가리기, 간격 복습, 순서 맞히기"},
  {id:"tc",g:2,t:"통칙 타자",ic:"則",src:"tc.html",d:"통칙 1~6 따라치기, 키워드 힌트, 백지 복원"},
  {id:"val",g:2,t:"관세평가",ic:"價",src:"amgi.html#val",d:"제1~6방법, 가산·공제 요소 사례 문제"},
+ {id:"ship",g:3,t:"8과목 지도",ic:"船",src:"ship.html",d:"배 한 척으로 보는 8과목의 자리와 역할"},
  {id:"jr",g:3,t:"정리노트",ic:"抄",src:"jeongri.html",d:"위원회·날짜·금액, 부가세 숫자, 무역규범 숫자, 회계 공식. 숫자 가리기"},
  {id:"wrong",g:3,t:"오답노트",ic:"×",src:"amgi.html#wrong",d:"관세법·관세평가·무역영어·관세율표에서 틀린 문제만 다시"},
  {id:"ask",g:"a",t:"찍어서 묻기",ic:"問",src:"ask.html#snap",d:"모르는 부분을 찍으면 AI가 설명"},
@@ -292,6 +293,7 @@ function prog(m,s){
     case "tc":return {t:`백지 복원 90% 이상 ${s.tcDone} / 10`,n:s.tcDone,max:"10"};
     case "sy":{const g=get("sy-score",{ok:0,n:0});return {t:g.n?`칸 맞히기 ${g.ok}/${g.n}`:"탄력관세 12종 비교"}}
     case "hsm":{const r=get("hsm-srs",{}),k=Object.keys(r),td=P.key(new Date()),due=k.filter(x=>r[x].b===0||r[x].d<td||(r[x].d===td&&Date.now()-r[x].t>108e5)).length;return {t:k.length?`익힌 묶음 ${k.length} / 108${due?` · 오늘 복습 ${due}`:""}`:"21부 97류 · 호와 주",n:k.length,max:"108"}}
+    case "ship":return {t:"부분을 누르면 과목 설명"};
     case "jr":return {t:"8개 주제 · 숫자 가리기"};
     case "wrong":return {t:s.wrongA?`모인 오답 ${s.wrongA}개`:"아직 오답 없음"};
   }
