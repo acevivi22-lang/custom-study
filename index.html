@@ -242,6 +242,7 @@ const MODS=[
  {id:"gc2",g:0,t:"2차 기출",ic:"2",src:"gichul.html#p2",d:"2020~2026 2차 문제지, 80분 타이머, 문제별 답안 칸"},
  {id:"law",g:1,t:"관세법 OX",ic:"法",src:"amgi.html#law",d:"과세물건, 납세의무자, 제척기간, 탄력관세 등 조문 함정 OX"},
  {id:"lawmap",g:1,t:"관세법 지도·카드",ic:"圖",src:"lawmap.html",d:"13개 장 구조 지도와 조문 시트, 간격반복 플래시카드"},
+ {id:"jomun",g:1,t:"관세법 3단·중요도",ic:"三",src:"jomun.html",d:"법·시행령·시행규칙을 한 줄로 연결, 기출·연결도·함정·최근 개정으로 매긴 A·B·C 등급, 내 오답 표시"},
  {id:"sy",g:1,t:"관세법 세율",ic:"率",src:"seyul.html",d:"세율 적용 순서 맞히기, 탄력관세 12종 비교표(칸 가리기), 칸 맞히기 퀴즈"},
  {id:"nk",g:1,t:"내국소비세",ic:"稅",src:"nk.html",d:"부가세·개소세·주세 구조 지도, 돈 흐름, 수입 세금 계산, OX"},
  {id:"trade",g:1,t:"무역영어",ic:"E",src:"amgi.html#inco",d:"인코텀즈 2020, UCP 600, CISG, 무역 용어"},
@@ -287,6 +288,7 @@ function prog(m,s){
     case "gc1":return {t:`${s.gDone} / 1,120 · 맞힘 ${s.gOk}`,n:s.gDone,max:"1,120"};
     case "gox":{const r=get("gox-v1",{}),k=Object.keys(r);return {t:k.length?`${k.length} / 1,819문장 · 맞힘 ${k.filter(x=>r[x]===1).length}`:"1,819문장",n:k.length,max:"1,819"}}
     case "gc2":return {t:"2020~2026 · 4과목 문제지"};
+    case "jomun":return {t:"413개 조문 · A 83 · B 145 · C 185"};
     case "lawmap":{const n=Object.keys(get("law-srs",{})).length;return {t:`플래시카드 ${n} / 77장`,n,max:"77"}}
     case "trademap":{const g=get("inco-score",{ok:0,n:0});return {t:g.n?`규칙 맞히기 ${g.ok}/${g.n}`:"인코텀즈 11개 규칙"}}
     case "nk":return {t:`OX ${s.nkDone} · 틀림 ${s.nkWrong}`};

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){if(window.self===window.top)return;var r=document.documentElement;r.classList.add("embed");try{var t=parent.document.documentElement.getAttribute("data-theme");if(t)r.setAttribute("data-theme",t)}catch(e){}})();</script>
+<title>관세법 3단</title>
+<style>
+/* 관세법 3단·중요도 — 공통 테마(theme.css) 흑백. 법 조문을 누르면 연결된 시행령·시행규칙이 펼쳐진다 */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body);overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+main{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 60px}
+h1{margin:0;font-family:var(--f-poster);font-weight:400;font-size:clamp(26px,7vw,34px);line-height:1.1}
+.meta{margin:6px 0 0;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+details.how{margin:12px 0 0;font-size:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+details.how summary{cursor:pointer;padding:10px 0;font-weight:700;list-style:none}
+details.how summary::after{content:" +";font-family:var(--f-mono);color:var(--muted)}
+details.how[open] summary::after{content:" −"}
+details.how ul{margin:0 0 12px;padding-left:1.2em}
+details.how li{margin:3px 0}
+.bar{position:sticky;top:0;z-index:4;background:var(--bg);padding:12px 0 10px;border-bottom:2px solid var(--ink);display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.seg{display:flex;border:1px solid var(--ink)}
+.seg button{border:0;background:none;padding:0 12px;min-height:38px;font-size:14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:700}
+.chip{border:1px solid var(--line);background:none;min-height:38px;padding:0 12px;font-size:14px;cursor:pointer;font-family:var(--f-mono);font-weight:600}
+.chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chip.weak[aria-pressed="true"]{border-color:var(--stamp);background:var(--stamp);color:#f6f5f1}
+#q{flex:1 1 160px;min-height:38px;border:1px solid var(--line);background:var(--surface);padding:0 10px;font-size:16px}
+.count{width:100%;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.chh{margin:22px 0 0;font-size:13px;font-family:var(--f-mono);color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.art{border-bottom:1px solid var(--line)}
+.ah{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;width:100%;padding:13px 0}
+.ah:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.no{font-family:var(--f-mono);font-weight:600;font-size:15px;white-space:nowrap}
+.ti{font-weight:700;font-size:16px;line-height:1.35}
+.g{font-family:var(--f-mono);font-weight:600;font-size:12px;width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--ink)}
+.g.A{background:var(--ink);color:var(--bg)}
+.g.C{border-color:var(--line);color:var(--muted)}
+.chips{grid-column:2/3;font-family:var(--f-mono);font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 10px}
+.chips .w{color:var(--stamp);font-weight:600}
+.chips .nw{color:var(--ink);font-weight:600}
+.body{padding:0 0 16px 88px}
+@media (max-width:600px){.ah{grid-template-columns:62px minmax(0,1fr) auto}.body{padding-left:0}}
+.txt p{margin:0 0 6px}
+.txt p.it{padding-left:1.2em;text-indent:-1.2em;color:var(--ink)}
+.dates{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);margin:8px 0 0}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.btn{border:1px solid var(--ink);background:none;min-height:40px;padding:0 14px;font-size:14px;font-weight:700;cursor:pointer}
+.btn.fill{background:var(--ink);color:var(--bg)}
+.sub{margin:14px 0 0;border-left:2px solid var(--ink);padding-left:12px}
+.sub h4{margin:0 0 4px;font-family:var(--f-mono);font-size:12px;font-weight:500;color:var(--muted)}
+.kid{border-top:1px solid var(--hair)}
+.kh{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;padding:9px 0}
+.kh .n{font-size:14px;font-weight:700}
+.kh .n span{font-family:var(--f-mono);font-weight:500;margin-right:6px}
+.kh .chips{grid-column:1/2}
+.kb{padding:0 0 10px}
+.kb .txt{font-size:14px}
+.more{all:unset;cursor:pointer;font-family:var(--f-mono);font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:8px 0;display:inline-block}
+.empty{padding:30px 0;color:var(--muted)}
+mark{background:var(--mark);color:var(--mark-ink)}
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<main>
+<h1>관세법 3단 · 중요도</h1>
+<p class="meta" id="meta"></p>
+<details class="how"><summary>등급은 이렇게 매겼다</summary>
+<ul>
+<li><b>기출</b> (50%): 1차 기출 2020~2026 관세법 280문제를 조문에 연결해 센 횟수. 시행령·시행규칙에서 나온 문제는 부모 법 조문에도 더한다.</li>
+<li><b>연결도</b> (20%): 다른 조문이 이 조문을 인용한 수 + 시행령·시행규칙에 위임한 수.</li>
+<li><b>함정</b> (17%): 조문 안의 숫자·기한, 주체(세관장·관세청장·재정경제부장관), "다만"·"제외한다" 같은 예외 표현 수.</li>
+<li><b>최근 개정</b> (13%): 2024년 이후 실제 개정. 부처 이름만 바뀐 일괄 개정일은 빼고 센다.</li>
+<li>점수 상위 20% A, 다음 35% B, 나머지 C. 법·시행령·시행규칙은 각각 따로 매긴다.</li>
+<li><b>내 오답</b>: 1차 기출에서 내가 틀린 문제가 걸린 조문에 빨간 숫자로 붙는다. 풀수록 정확해진다.</li>
+<li>문제와 조문 연결은 해설에 적힌 조문 번호와 조문 제목으로 자동으로 했다. 일부는 추정이라 틀릴 수 있다. 기출 문제 번호를 눌러 직접 확인할 것.</li>
+</ul></details>
+<div class="bar">
+  <div class="seg" role="group" aria-label="정렬"><button type="button" data-sort="g" aria-pressed="true">중요도순</button><button type="button" data-sort="n" aria-pressed="false">조문순</button></div>
+  <button type="button" class="chip" data-gr="A" aria-pressed="true">A</button>
+  <button type="button" class="chip" data-gr="B" aria-pressed="true">B</button>
+  <button type="button" class="chip" data-gr="C" aria-pressed="false">C</button>
+  <button type="button" class="chip weak" id="weak" aria-pressed="false">내 오답 먼저</button>
+  <input id="q" type="search" placeholder="조문 번호나 단어 (예: 30, 제척기간)" aria-label="조문 찾기">
+  <div class="count" id="count"></div>
+</div>
+<div id="list"></div>
+</main>
+<script src="jomun-data.js"></script>
+<script>
+{
+const J=window.JM,$=s=>document.querySelector(s);
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const IDX={L:{},R:{},K:{}};for(const k of ["L","R","K"])for(const a of J[k])IDX[k][a.no]=a;
+const KN={L:"법",R:"영",K:"규칙"};
+const st=Object.assign({sort:"g",gr:{A:true,B:true,C:false},weak:false,q:""},get("jm-view",{}));
+st.q="";
+const save=()=>put("jm-view",{sort:st.sort,gr:st.gr,weak:st.weak});
+const open=new Set();
+let rec={};
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const dt=d=>d.replace(/-/g,".");
+const qname=id=>{const[y,,n]=id.split("-");return`${y} 1차 ${n}번`};
+function wrongOf(a){return a.ex.filter(id=>rec[id]&&rec[id].ok===false).length}
+function chips(a){
+  const w=wrongOf(a),c=[];
+  if(a.ex.length)c.push(`<span>기출 ${a.ex.length}</span>`);
+  const link=(a.in||0)+(a.k?a.k.length:0);if(link)c.push(`<span>연결 ${link}</span>`);
+  if(a.tr)c.push(`<span>함정 ${a.tr}</span>`);
+  if(a.nw)c.push(`<span class="nw">${a.lr.slice(0,4)} 개정</span>`);
+  if(w)c.push(`<span class="w">내 오답 ${w}</span>`);
+  return c.join("");
+}
+function hl(s){if(!st.q||/^\d/.test(st.q))return esc(s);const q=st.q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return esc(s).replace(new RegExp(q,"g"),m=>`<mark>${m}</mark>`)}
+function text(a){
+  return`<div class="txt">${a.t.map(s=>`<p class="${/^\d+\.|^[가-하]\./.test(s)?"it":""}">${hl(s)}</p>`).join("")}</div>${a.d.length?`<p class="dates">개정 ${a.d.map(d=>dt(d)+((J.meta.mass[a.kind]||[]).includes(d)?"(일괄)":"")).join(" · ")}</p>`:""}`;
+}
+for(const k of ["L","R","K"])for(const a of J[k])a.kind=k;
+function exBtn(a){
+  if(!a.ex.length)return"";
+  return`<div class="act"><button type="button" class="btn fill" data-drill="${a.kind}|${a.no}">이 조문 기출 ${a.ex.length}문제 풀기</button></div><p class="dates">${a.ex.map(id=>qname(id)+(J.meta.qg.includes(id)?"(추정)":"")+(rec[id]?(rec[id].ok?" ○":" ×"):"")).join(" · ")}</p>`;
+}
+function kidsOf(a){return(a.k||[]).map(s=>{const[k,no]=s.split("|");return IDX[k][no]}).filter(Boolean)}
+function kidBlock(list,label,key){
+  if(!list.length)return"";
+  const ord=list.slice().sort((x,y)=>x.rk-y.rk);
+  const main=ord.filter(x=>x.g!=="C"||wrongOf(x)),low=ord.filter(x=>x.g==="C"&&!wrongOf(x));
+  const showLow=open.has(key+"#low");
+  const one=x=>{const id=`${x.kind}|${x.no}`,isOpen=open.has(id);
+    return`<div class="kid"><button type="button" class="kh" data-open="${id}" aria-expanded="${isOpen}"><span class="n"><span>${KN[x.kind]} 제${x.no}조</span>${esc(x.ti||"")}</span><span class="g ${x.g}">${x.g}</span><span class="chips">${chips(x)}</span></button>${isOpen?`<div class="kb">${text(x)}${exBtn(x)}${x.kind==="R"?kidBlock(kidsOf(x),"이 시행령의 시행규칙",id):""}</div>`:""}</div>`};
+  return`<div class="sub"><h4>${label} ${list.length}개</h4>${main.map(one).join("")}${low.length?(showLow?low.map(one).join(""):`<button type="button" class="more" data-open="${key}#low">중요도 낮은 ${low.length}개 펼치기</button>`):""}</div>`;
+}
+function artHTML(a){
+  const id=`L|${a.no}`,isOpen=open.has(id);
+  const kids=kidsOf(a),R=kids.filter(x=>x.kind==="R"),K=kids.filter(x=>x.kind==="K");
+  return`<div class="art"><button type="button" class="ah" data-open="${id}" aria-expanded="${isOpen}"><span class="no">제${a.no}조</span><span class="ti">${hl(a.ti||"")}</span><span class="g ${a.g}" title="${a.rk}위">${a.g}</span><span class="chips">${chips(a)}</span></button>${isOpen?`<div class="body">${text(a)}${exBtn(a)}${kidBlock(R,"연결된 시행령",id+"R")}${kidBlock(K,"연결된 시행규칙",id+"K")}</div>`:""}</div>`;
+}
+function match(a){
+  const q=st.q.trim();if(!q)return true;
+  const n=q.replace(/^제|조$/g,"");
+  if(/^\d+(의\d+)?$/.test(n))return a.no===n||a.no.startsWith(n+"의");
+  if((a.ti||"").includes(q)||a.t.some(s=>s.includes(q)))return true;
+  return kidsOf(a).some(x=>(x.ti||"").includes(q)||x.t.some(s=>s.includes(q)));
+}
+function render(){
+  rec=get("gc-v1",{});
+  const q=st.q.trim();
+  let L=J.L.filter(a=>(q?true:st.gr[a.g])&&match(a));
+  if(st.sort==="g")L.sort((x,y)=>st.weak?(wrongOf(y)-wrongOf(x))||(x.rk-y.rk):x.rk-y.rk);
+  else{L.sort((x,y)=>(parseInt(x.no)-parseInt(y.no))||((x.no.split("의")[1]||0)-(y.no.split("의")[1]||0)));if(st.weak)L.sort((x,y)=>wrongOf(y)-wrongOf(x))}
+  const tot=J.L.length,cnt={A:0,B:0,C:0};J.L.forEach(a=>cnt[a.g]++);
+  const weakN=J.L.filter(a=>wrongOf(a)).length;
+  $("#count").textContent=`${L.length}개 표시 · 전체 ${tot}개 조문 (A ${cnt.A} · B ${cnt.B} · C ${cnt.C})${weakN?` · 내 오답 걸린 조문 ${weakN}개`:""}${q?" · 검색 중엔 등급 필터를 무시":""}`;
+  let html="",lastCh="";
+  for(const a of L){
+    if(st.sort==="n"&&!st.weak&&a.ch!==lastCh){html+=`<h3 class="chh">${esc(a.ch)}</h3>`;lastCh=a.ch}
+    html+=artHTML(a);
+  }
+  $("#list").innerHTML=html||`<p class="empty">맞는 조문이 없다. 등급 필터(A·B·C)나 검색어를 바꿔 본다.</p>`;
+  document.querySelectorAll("[data-sort]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.sort===st.sort)));
+  document.querySelectorAll("[data-gr]").forEach(b=>b.setAttribute("aria-pressed",String(!!st.gr[b.dataset.gr])));
+  $("#weak").setAttribute("aria-pressed",String(st.weak));
+}
+const m=J.meta;
+$("#meta").textContent=`법 ${dt(m.L)} · 시행령 ${dt(m.R)} · 시행규칙 ${dt(m.K)} 시행 기준 · 1차 기출 ${m.qs}문제 중 ${m.qTagged}문제를 조문에 연결`;
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.sort){st.sort=b.dataset.sort;save();render();return}
+  if(b.dataset.gr){st.gr[b.dataset.gr]=!st.gr[b.dataset.gr];save();render();return}
+  if(b.id==="weak"){st.weak=!st.weak;save();render();return}
+  if(b.dataset.open){const id=b.dataset.open;open.has(id)?open.delete(id):open.add(id);
+    const y=b.getBoundingClientRect().top;render();
+    const nb=document.querySelector(`[data-open="${CSS.escape(id)}"]`);if(nb){window.scrollBy(0,nb.getBoundingClientRect().top-y);nb.focus({preventScroll:true})}return}
+  if(b.dataset.drill){const[k,no]=b.dataset.drill.split("|"),a=IDX[k][no];
+    put("gc-drill",{label:`${KN[k]} 제${no}조 ${a.ti||""}`.trim(),ids:a.ex});
+    try{if(window.self!==window.top){parent.location.hash="gc1";return}}catch(_){}
+    location.href="gichul.html";return}
+});
+let tm;$("#q").addEventListener("input",e=>{clearTimeout(tm);tm=setTimeout(()=>{st.q=e.target.value;render()},150)});
+window.addEventListener("focus",render);
+render();
+}
+</script>
+</body>
+</html>
