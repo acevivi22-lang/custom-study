@@ -8,3 +8,7 @@
 4. `python3 mkdata.py` → `jomun-data.js` 생성
 
 경로는 스크립트 안의 `/home/claude/...`, `/tmp/lk/...`를 각자 환경에 맞게 바꾸세요.
+
+## 정리노트 '기한 전체'
+
+`python3 mknote.py` → note_groups.json. 이걸 `jeongri-data.js`의 `law-dl` 노트 groups로 넣는다.
