@@ -114,6 +114,45 @@ textarea{width:100%;min-height:160px;font:inherit;line-height:1.7;background:var
 .oxstat{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
 .src{font-size:.8rem;color:var(--muted)}
 .src button{font:inherit;background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;padding:0}
+/* 선지 지우기·노트 */
+.optrow{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;align-items:stretch}
+.xk{font:600 .78rem var(--f-mono);border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:8px;cursor:pointer;padding:0;min-height:44px}
+.xk[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.opt.struck>span:last-child{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.45}
+.opt.struck .k{opacity:.45}
+.tf{display:block;font:600 .72rem var(--f-mono);color:var(--muted);margin-top:4px;letter-spacing:.02em}
+.tf.w{color:var(--stamp)}
+.opts.row .optrow{grid-template-columns:1fr;gap:4px}
+.opts.row .xk{min-height:34px}
+.hint{font-size:.78rem;color:var(--muted);margin:-4px 0 0}
+/* 선지 노트 */
+.nc{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.nc .ctx{font-size:.84rem;color:var(--muted);margin:0;word-break:keep-all}
+.nc .ot{font-size:1rem;font-weight:500;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+.nc .ans{font-size:.88rem;margin:0;word-break:keep-all}
+.nc details summary{cursor:pointer;font-size:.84rem;color:var(--muted)}
+.nc textarea{min-height:70px}
+.nc .row{display:flex;gap:8px;flex-wrap:wrap}
+.nc.done{opacity:.55}
+/* 회차 분석 */
+.ana{background:var(--surface);border:1px solid var(--ink);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.ana h3{margin:0;font-size:1rem}
+.ana .sc{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ana .sc b{font:600 2.4rem var(--f-mono);letter-spacing:-.03em}
+.ana .sc span{color:var(--muted);font-size:.9rem}
+.ana .sc .bad{color:var(--stamp);font-weight:700}
+.tp{display:grid;grid-template-columns:minmax(0,1fr) 90px 56px;gap:6px 10px;align-items:center;font-size:.88rem}
+.tp .bar2{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.tp .bar2 i{display:block;height:100%;background:var(--ink)}
+.tp .v{text-align:right;font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.tp .v.w{color:var(--stamp);font-weight:600}
+.todo{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.todo li{border-left:3px solid var(--ink);padding:2px 0 2px 10px;display:flex;flex-direction:column;gap:4px}
+.todo li b{font-size:.95rem}
+.todo li span{font-size:.86rem;color:var(--muted);word-break:keep-all}
+.todo li .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.ins{margin:0;padding-left:1.1em;font-size:.88rem;display:flex;flex-direction:column;gap:4px;word-break:keep-all}
+.btn.sm{font-size:.78rem;padding:3px 10px}
 @media (max-width:520px){.omr-grid{grid-template-columns:repeat(8,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -135,6 +174,7 @@ textarea{width:100%;min-height:160px;font:inherit;line-height:1.7;background:var
       </div>
       <div class="drill" id="drillbar" hidden></div>
       <div class="omr" id="omr"></div>
+      <div class="ana" id="ana" hidden></div>
       <div class="paper" id="paper"></div>
       <p class="note">문제와 최종 정답은 큐넷에서 공개한 2020~2026년 1차 A형 기준이에요. 2021년은 원본이 스캔본이라 문제를 이미지로 보여 줘요. 해설은 최종 정답을 바탕으로 Claude가 쓴 것이라, 조문 번호나 세부 수치는 기본서로 한 번 더 확인하세요. 표가 있는 문제는 원본 문제지를 그대로 잘라 보여 줘요.</p>
     </div>
@@ -177,6 +217,8 @@ textarea{width:100%;min-height:160px;font:inherit;line-height:1.7;background:var
 </div>
 
 <script src="gichul-data.js"></script>
+<script src="jomun-data.js"></script>
+<script src="gichul-ana.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -191,12 +233,25 @@ const Q=window.Q1||[];
 let rec=get("gc-v1",{});            // id -> {p:last pick, ok:bool, w:wrong count}
 let st=Object.assign({s:"law",y:2026,m:"seq"},get("gc-state",{}));
 let list=[],idx=0,picked=null;
+let notes=get("gc-note",{});        // "문제id-선지번호" -> {a:"auto"|"me", m:메모, d:외움, t}
+let hist=get("gc-hist",{});         // "과목-연도" -> [{d,sc}]  회차를 다 풀 때마다 점수 기록
+let marks={};                       // 문제id -> 지운 선지 번호 배열 (풀고 있는 동안만)
+let anaOpen=false,noteDone=false;
+const saveNotes=()=>put("gc-note",notes);
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+// "옳은 것은?"(1) / "옳지 않은 것은?"(-1) 문제에서 선지 하나가 맞는 문장인지 틀린 문장인지
+function truth(q,v){
+  if(q.img||!q.a||!q.q[0]||q.q[0][0]!=="p")return null;
+  const k=oxKind(q.q[0][1]);if(!k)return null;
+  return k===1?v===q.a:v!==q.a;
+}
 
 function save(){put("gc-v1",rec);put("gc-state",{s:st.s,y:st.y,m:st.m})}
 function seg(el,items,cur,key){
   el.innerHTML=items.map(([v,l])=>`<button type="button" data-${key}="${v}" aria-pressed="${String(v)===String(cur)}">${l}</button>`).join("");
 }
 let drill=null;
+function leave(){const q=list[idx];if(q&&picked!==null)delete marks[q.id]}
 function build(){
   drill=get("gc-drill",null);
   if(drill&&drill.ids&&drill.ids.length){list=Q.filter(q=>drill.ids.includes(q.id));idx=0;picked=null;return}
@@ -204,13 +259,14 @@ function build(){
   let pool=Q.filter(q=>q.s===st.s&&(st.y==="all"||q.y===+st.y));
   if(st.m==="wrong")pool=pool.filter(q=>rec[q.id]&&!rec[q.id].ok);
   if(st.m==="new")pool=pool.filter(q=>!rec[q.id]);
+  if(st.m==="note")pool=[];
   if(st.m==="shuf"){pool=pool.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}}
   list=pool;idx=0;picked=null;
 }
 function renderControls(){
   seg($("#subj"),SUBJ,st.s,"s");
   seg($("#year"),[...YEARS.map(([y,h])=>[y,`${y} ${h}`]),["all","전체"]],st.y,"y");
-  seg($("#mode"),[["seq","순서대로"],["shuf","섞기"],["new","안 푼 것"],["wrong","틀린 것"]],st.m,"m");
+  seg($("#mode"),[["seq","순서대로"],["shuf","섞기"],["new","안 푼 것"],["wrong","틀린 것"],["note","선지 노트"]],st.m,"m");
 }
 function renderOMR(){
   const ys=st.y==="all"?YEARS.map(x=>x[0]):[+st.y];
@@ -224,7 +280,11 @@ function renderOMR(){
       return `<button type="button" class="cell ${c} ${q.id===cur?"cur":""}" data-jump="${q.id}" aria-label="${q.n}번${r?(r.ok?" 맞힘":" 틀림"):""}">${q.n}</button>`}).join("")}</div>`;
   }
   const all=Q.filter(q=>q.s===st.s), wr=all.filter(q=>rec[q.id]&&!rec[q.id].ok).length;
-  h+=`<div class="omr-foot"><span>칸을 누르면 그 문제로 가요</span><span>${KO[st.s]} 틀린 문제 ${wr}개</span><button type="button" class="btn" data-clear style="margin-left:auto;padding:2px 10px;font-size:.78rem">이 과목 기록 지우기</button></div>`;
+  const nn=Object.keys(notes).filter(k=>k.startsWith(ys.length===1?`${ys[0]}-${st.s}-`:"")&&k.split("-")[1]===st.s&&!notes[k].d).length;
+  const one=st.y!=="all"&&!drill;
+  h+=`<div class="omr-foot"><span>칸을 누르면 그 문제로 가요</span><span>${KO[st.s]} 틀린 문제 ${wr}개</span><span>선지 노트 ${nn}개</span>
+    ${one?`<button type="button" class="btn sm" data-ana style="margin-left:auto">${anaOpen?"분석 닫기":"회차 분석"}</button><button type="button" class="btn sm" data-restart>이 회차 처음부터</button>`:""}
+    <button type="button" class="btn sm" data-clear ${one?"":'style="margin-left:auto"'}>이 과목 기록 지우기</button></div>`;
   $("#omr").innerHTML=h;
 }
 function stemHTML(q){
@@ -242,25 +302,105 @@ function stemHTML(q){
 }
 function renderPaper(){
   const p=$("#paper");
+  if(st.m==="note"&&!drill){renderNotes();return}
   if(!list.length){
     p.innerHTML=`<div class="empty">${st.m==="wrong"?"틀린 문제가 없어요. 다른 방식으로 풀어 보세요.":st.m==="new"?"이 범위는 모두 풀었어요.":"문제가 없어요."}</div>`;return}
-  const q=list[idx], r=rec[q.id], ans=picked!==null;
+  const q=list[idx], ans=picked!==null, mk=marks[q.id]||[];
   const isRight=v=>q.a===0||v===q.a;
-  const opts=q.o.map((o,i)=>{const v=i+1;let c="";
-    if(ans){if(isRight(v))c="right";else if(v===picked)c="wrong"}
-    return `<button type="button" class="opt ${c}" data-pick="${v}" ${ans?"disabled":""}><span class="k">${CIRC[i]}</span><span>${esc(o)}</span></button>`}).join("");
-  const prev=r&&!ans?`<span class="note">지난번: ${CIRC[r.p-1]||"-"} ${r.ok?"맞힘":"틀림"}${r.w?` · 틀린 횟수 ${r.w}`:""}</span>`:"";
-  const fb=ans?`<div class="verdict"><b class="${isRight(picked)?"r":"w"}">${isRight(picked)?"정답":"오답"}</b><span>${q.a===0?"이 문제는 최종 정답에서 전항 정답 처리됐어요.":`정답 ${CIRC[q.a-1]}`}</span></div>${q.x?`<div class="exp"><span class="tag">해설</span>${esc(q.x)}</div>`:""}`:"";
+  const row=q.o.every(o=>!o);
+  const opts=q.o.map((o,i)=>{const v=i+1;let c=mk.includes(v)?"struck":"";
+    if(ans){if(isRight(v))c+=" right";else if(v===picked)c+=" wrong"}
+    let tag="";
+    if(ans&&!row){const t=truth(q,v);
+      if(t!==null)tag=`<span class="tf${t?"":" w"}">${t?"맞는 문장":"틀린 문장"}${mk.includes(v)&&isRight(v)?" · 이 선지를 지웠음":""}</span>`;
+      else if(mk.includes(v)&&isRight(v))tag=`<span class="tf w">정답인데 지웠음</span>`}
+    const side=ans
+      ?`<button type="button" class="xk" data-note="${v}" aria-pressed="${!!notes[q.id+"-"+v]}" aria-label="${CIRC[i]} 선지 노트에 담기">노트</button>`
+      :`<button type="button" class="xk" data-strike="${v}" aria-pressed="${mk.includes(v)}" aria-label="${CIRC[i]} 선지 지우기">✕</button>`;
+    return `<div class="optrow"><button type="button" class="opt ${c}" data-pick="${v}" ${ans?"disabled":""}><span class="k">${CIRC[i]}</span><span>${esc(o)}${tag}</span></button>${side}</div>`}).join("");
+  const fb=ans?`<div class="verdict"><b class="${isRight(picked)?"r":"w"}">${isRight(picked)?"정답":"오답"}</b><span>${q.a===0?"이 문제는 최종 정답에서 전항 정답 처리됐어요.":`정답 ${CIRC[q.a-1]}`}${!isRight(picked)?" · 고른 선지는 선지 노트에 담았어요":""}</span></div>${q.x?`<div class="exp"><span class="tag">해설</span>${esc(q.x)}</div>`:""}`:"";
+  const hint=ans?`<p class="hint">더 공부할 선지는 옆의 '노트'를 눌러 담아 두세요.</p>`:`<p class="hint">틀렸다고 생각하는 선지는 옆의 ✕로 지우면서 푸세요.</p>`;
   p.innerHTML=`<div class="meta"><span><b>${q.y}</b> ${KO[q.s]} ${q.n}번</span><span>${idx+1} / ${list.length}</span></div>
-    <div class="stem">${stemHTML(q)}</div>${prev}<div class="opts${q.o.every(o=>!o)?" row":""}">${opts}</div>${fb}
+    <div class="stem">${stemHTML(q)}</div><div class="opts${row?" row":""}">${opts}</div>${hint}${fb}
     <div class="nav"><button type="button" class="btn" data-prev ${idx===0?"disabled":""}>← 이전</button><button type="button" class="btn primary" data-next ${idx>=list.length-1?"disabled":""}>다음 →</button></div>`;
+}
+/* ---------- 선지 노트 ---------- */
+function renderNotes(){
+  const p=$("#paper");
+  const ks=Object.keys(notes).filter(k=>{const id=k.replace(/-\d$/,""),q=Q.find(x=>x.id===id);return q&&q.s===st.s&&(st.y==="all"||q.y===+st.y)&&(noteDone||!notes[k].d)})
+    .sort((a,b)=>notes[b].t-notes[a].t);
+  const doneN=Object.keys(notes).filter(k=>k.split("-")[1]===st.s&&notes[k].d).length;
+  const head=`<div class="meta"><span><b>선지 노트</b> ${KO[st.s]}${st.y==="all"?"":` · ${st.y}`}</span><span>${ks.length}개</span></div>
+    <p class="hint" style="margin:0">틀리게 고른 선지는 자동으로, '노트'를 누른 선지는 직접 담겨요. 왜 헷갈렸는지 적고, 틀린 문장은 맞는 문장으로 고쳐 써 보세요.</p>
+    ${doneN?`<div><button type="button" class="btn sm" data-notedone>${noteDone?"외운 것 숨기기":`외운 것 ${doneN}개도 보기`}</button></div>`:""}`;
+  if(!ks.length){p.innerHTML=head+`<div class="empty">담긴 선지가 없어요. 문제를 풀다 틀리면 여기에 모여요.</div>`;return}
+  p.innerHTML=head+ks.map(k=>{
+    const v=+k.split("-").pop(),id=k.replace(/-\d$/,""),q=Q.find(x=>x.id===id),n=notes[k];
+    const t=truth(q,v),lead=q.q[0]&&q.q[0][0]==="p"?q.q[0][1]:"";
+    const txt=q.o[v-1]||"(문제지 이미지 속 선지)";
+    const lab=t===null?(v===q.a?"정답 선지":"정답 아님"):(t?"맞는 문장":"틀린 문장")+(v!==q.a?" · 그래서 답이 아님":"");
+    return `<div class="nc${n.d?" done":""}">
+      <div class="meta"><span><b>${q.y}</b> ${KO[q.s]} ${q.n}번 ${CIRC[v-1]}</span><span>${n.a==="auto"?"틀리게 고름":"직접 담음"}</span></div>
+      ${lead?`<p class="ctx">${esc(lead)}</p>`:""}
+      <p class="ot">${esc(txt)}<span class="tf${t===false||(t===null&&v!==q.a)?" w":""}">${lab}</span></p>
+      ${q.a&&v!==q.a?`<p class="ans">정답 ${CIRC[q.a-1]} ${esc(q.o[q.a-1]||"")}</p>`:""}
+      ${q.x?`<details><summary>해설 보기</summary><div class="exp" style="margin-top:6px">${esc(q.x)}</div></details>`:""}
+      <textarea data-memo="${k}" placeholder="왜 헷갈렸나 · 맞는 문장으로 고쳐 쓰기">${esc(n.m||"")}</textarea>
+      <div class="row"><button type="button" class="btn sm" data-nd="${k}">${n.d?"다시 볼래요":"외웠음"}</button><button type="button" class="btn sm" data-jump="${id}">원래 문제 풀기</button><button type="button" class="btn sm" data-ndel="${k}">노트에서 빼기</button></div>
+    </div>`}).join("");
+}
+/* ---------- 회차 분석 ---------- */
+const HUB={jomun:"jomun.html",trademap:"trademap.html",trade:"amgi.html#inco",nk:"nk.html",jr:"jeongri.html",gox:"gichul.html#ox"};
+function openHub(id){try{if(window.parent!==window&&parent.document.getElementById("frame")){parent.location.hash=id;return}}catch(e){}location.href=HUB[id]}
+function renderAna(){
+  const a=$("#ana");
+  if(!anaOpen||st.y==="all"||drill){a.hidden=true;return}
+  a.hidden=false;
+  const qs=Q.filter(q=>q.s===st.s&&q.y===+st.y),dn=qs.filter(q=>rec[q.id]),ok=dn.filter(q=>rec[q.id].ok);
+  if(dn.length<5){a.innerHTML=`<h3>${st.y}년 ${KO[st.s]} 분석</h3><p class="note" style="margin:0">5문제 이상 풀면 분석이 나와요. 지금 ${dn.length}문제.</p>`;return}
+  const sc=Math.round(ok.length*2.5),full=dn.length===qs.length,rate=Math.round(ok.length/dn.length*100);
+  const verdict=full?(sc<40?`<span class="bad">과락 (40점 미만)</span>`:sc<60?"과락은 넘었지만 평균 60점에 못 미침":"평균 60점 이상"):`푼 ${dn.length}문제 기준 정답률 ${rate}%`;
+  const h=(hist[st.s+"-"+st.y]||[]);const prevSc=h.length>1?h[h.length-2].sc:null;
+  // 주제별
+  const T={};dn.forEach(q=>{const tp=GANA.topic(q),t=tp.t;T[t]=T[t]||{n:0,ok:0,ids:[],arts:[]};T[t].n++;if(rec[q.id].ok)T[t].ok++;else{T[t].ids.push(q.id);if(tp.art)T[t].arts.push(tp.art)}});
+  const tl=Object.entries(T).sort((x,y)=>(y[1].n-y[1].ok)-(x[1].n-x[1].ok)||x[1].ok/x[1].n-y[1].ok/y[1].n);
+  const tbl=tl.map(([t,v])=>{const w=v.n-v.ok;return`<span>${esc(t)}</span><div class="bar2"><i style="width:${v.ok/v.n*100}%"></i></div><span class="v${w?" w":""}">${v.ok}/${v.n}</span>`}).join("");
+  // 우선 공부 3개
+  const top=tl.filter(([,v])=>v.n>v.ok).slice(0,3);
+  const todo=top.map(([t,v])=>{const r=GANA.rx(st.s,t),w=v.n-v.ok;
+    const arts=[...new Set(v.arts)].slice(0,3);
+    return`<li><b>${esc(t)} · ${v.n}문제 중 ${w}개 틀림</b><span>${esc(r.tip)}${arts.length?` (틀린 조문: ${esc(arts.join(", "))})`:""}</span>
+      <div class="row"><button type="button" class="btn sm" data-drill='${JSON.stringify({ids:v.ids,label:`${st.y} ${KO[st.s]} · ${t}`}).replace(/'/g,"&#39;")}'>이 주제 틀린 문제 다시</button><button type="button" class="btn sm" data-hub="${r.go}">${esc(r.gl)} →</button></div></li>`}).join("");
+  // 유형·선지 지우기로 본 습관
+  const K={};dn.forEach(q=>{const k=GANA.kind(q);K[k]=K[k]||{n:0,ok:0};K[k].n++;if(rec[q.id].ok)K[k].ok++});
+  const KT={"고르기·개수형":"고르기·개수형이 약하다. 선지 하나하나를 맞다·틀리다로 끊어 판정하는 연습이 필요하다. 기출 OX로 같은 과목 문장을 돌린다.",
+    "계산형":"계산형이 약하다. 해설을 보지 않고 손으로 다시 풀어 어느 단계에서 틀렸는지 메모에 적는다.",
+    "빈칸·숫자형":"빈칸·숫자형이 약하다. 기간·금액·비율 같은 숫자 암기가 비어 있다. 정리노트의 숫자 가리기로 매일 5분.",
+    "옳지 않은 것 찾기":"'옳지 않은 것' 문제가 약하다. 할 수 있다/하여야 한다, 이상/초과, 세관장/관세청장처럼 한 단어만 바뀌는 함정을 선지 노트에 모은다.",
+    "옳은 것 찾기":"'옳은 것' 문제가 약하다. 확실히 맞는 하나를 고르기보다 틀린 넷을 지우는 순서로 푼다."};
+  const ins=Object.entries(K).filter(([k,v])=>KT[k]&&v.n>=3&&v.ok/v.n<.6).sort((x,y)=>x[1].ok/x[1].n-y[1].ok/y[1].n).slice(0,2)
+    .map(([k,v])=>`<li>${KT[k]} (${v.ok}/${v.n})</li>`);
+  const wr=dn.filter(q=>!rec[q.id].ok&&q.a);
+  const killed=wr.filter(q=>(rec[q.id].x||[]).includes(q.a)).length;
+  const two=wr.filter(q=>(rec[q.id].x||[]).length>=3&&!(rec[q.id].x||[]).includes(q.a)).length;
+  if(killed)ins.push(`<li>정답 선지를 ✕로 지우고 틀린 문제 ${killed}개. 확실하다고 믿은 지식이 틀렸다는 뜻이다. 이 문제들의 해설을 기본서와 대조하는 게 1순위다.</li>`);
+  if(two)ins.push(`<li>둘 중 하나까지 좁혔다가 틀린 문제 ${two}개. 개념은 아는데 마지막 구분이 흐리다. 선지 노트에서 두 선지를 나란히 비교해 적는다.</li>`);
+  const anyX=dn.some(q=>rec[q.id].x&&rec[q.id].x.length);
+  if(!anyX&&wr.length)ins.push(`<li>다음 회차부터는 틀렸다고 보는 선지를 ✕로 지우며 풀어 보자. 그래야 '착각'과 '헷갈림'을 나눠서 분석할 수 있다.</li>`);
+  a.innerHTML=`<h3>${st.y}년 ${KO[st.s]} 분석</h3>
+    <div class="sc"><b>${full?sc:rate+"%"}</b><span>${full?`100점 환산 · ${ok.length}/40 · `:""}${verdict}${prevSc!==null?` · 지난번 ${prevSc}점`:""}</span></div>
+    <div><h3 style="font-size:.88rem;color:var(--muted);font-weight:500;margin-bottom:6px">주제별 (틀린 게 많은 순)</h3><div class="tp">${tbl}</div></div>
+    ${todo?`<div><h3 style="margin-bottom:8px">다음에 공부할 것</h3><ol class="todo">${todo}</ol></div>`:`<p style="margin:0">틀린 문제가 없다. 다음 회차로 넘어간다.</p>`}
+    ${ins.length?`<div><h3 style="margin-bottom:6px">푸는 습관</h3><ul class="ins">${ins.join("")}</ul></div>`:""}
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">${wr.length?`<button type="button" class="btn sm" data-drill='${JSON.stringify({ids:wr.map(q=>q.id),label:`${st.y} ${KO[st.s]} 틀린 문제`})}'>이 회차 틀린 문제만 다시</button>`:""}<button type="button" class="btn sm" data-m="note">선지 노트 보기</button></div>
+    <p class="note" style="margin:0">문제마다 마지막으로 푼 결과 기준이에요. 주제는 관세법은 조문 연결, 다른 과목은 낱말로 나눠서 몇 문제는 엉뚱한 칸에 들어갈 수 있어요.</p>`;
 }
 function render1(){
   renderControls();
   const db=$("#drillbar");
   if(drill){db.hidden=false;db.innerHTML=`<span><b>${esc(drill.label)}</b> 관련 기출 ${list.length}문제를 풀고 있어요.</span><button type="button" class="btn" data-undrill>전체 기출로 돌아가기</button>`}
   else db.hidden=true;
-  renderOMR();renderPaper()}
+  renderOMR();renderAna();renderPaper()}
 
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||!$("#p1").contains(b))return;
@@ -271,12 +411,35 @@ document.addEventListener("click",e=>{
   if(b.dataset.jump){
     let i=list.findIndex(q=>q.id===b.dataset.jump);
     if(i<0){try{localStorage.removeItem("gc-drill")}catch(_){}st.m="seq";build();i=list.findIndex(q=>q.id===b.dataset.jump);save();renderControls()}
-    idx=Math.max(0,i);picked=null;renderOMR();renderPaper();$("#paper").scrollIntoView({block:"start",behavior:"smooth"});return}
+    leave();idx=Math.max(0,i);picked=null;renderOMR();renderPaper();$("#paper").scrollIntoView({block:"start",behavior:"smooth"});return}
+  if(b.dataset.strike&&picked===null){
+    const q=list[idx],v=+b.dataset.strike,m=marks[q.id]=marks[q.id]||[];
+    const i=m.indexOf(v);if(i<0)m.push(v);else m.splice(i,1);renderPaper();return}
   if(b.dataset.pick&&picked===null){
     const q=list[idx];picked=+b.dataset.pick;const ok=q.a===0||picked===q.a;
-    const r=rec[q.id]||{w:0};r.p=picked;r.ok=ok;if(!ok)r.w=(r.w||0)+1;rec[q.id]=r;save();renderOMR();renderPaper();return}
-  if(b.hasAttribute("data-next")){if(idx<list.length-1){idx++;picked=null;renderOMR();renderPaper()}return}
-  if(b.hasAttribute("data-prev")){if(idx>0){idx--;picked=null;renderOMR();renderPaper()}return}
+    const before=Q.filter(x=>x.s===q.s&&x.y===q.y&&rec[x.id]).length;
+    const r=rec[q.id]||{w:0};r.p=picked;r.ok=ok;if(!ok)r.w=(r.w||0)+1;r.x=(marks[q.id]||[]).slice();rec[q.id]=r;
+    if(!ok&&q.a){const k=q.id+"-"+picked;if(!notes[k])notes[k]={a:"auto",m:"",d:0,t:Date.now()};else notes[k].d=0;saveNotes()}
+    save();
+    const after=Q.filter(x=>x.s===q.s&&x.y===q.y&&rec[x.id]).length,tot=Q.filter(x=>x.s===q.s&&x.y===q.y).length;
+    if(after===tot&&before<tot&&!drill&&st.y!=="all"){
+      const hk=q.s+"-"+q.y;hist[hk]=hist[hk]||[];hist[hk].push({d:today(),sc:Math.round(Q.filter(x=>x.s===q.s&&x.y===q.y&&rec[x.id].ok).length*2.5)});put("gc-hist",hist);
+      anaOpen=true;renderOMR();renderAna();renderPaper();setTimeout(()=>$("#ana").scrollIntoView({block:"start",behavior:"smooth"}),60);return}
+    renderOMR();renderPaper();return}
+  if(b.dataset.note){const q=list[idx],k=q.id+"-"+b.dataset.note;
+    if(notes[k])delete notes[k];else notes[k]={a:"me",m:"",d:0,t:Date.now()};saveNotes();renderOMR();renderPaper();return}
+  if(b.hasAttribute("data-next")){if(idx<list.length-1){leave();idx++;picked=null;renderOMR();renderPaper()}return}
+  if(b.hasAttribute("data-prev")){if(idx>0){leave();idx--;picked=null;renderOMR();renderPaper()}return}
+  if(b.hasAttribute("data-ana")){anaOpen=!anaOpen;renderOMR();renderAna();if(anaOpen)$("#ana").scrollIntoView({block:"start",behavior:"smooth"});return}
+  if(b.hasAttribute("data-restart")){
+    if(b.dataset.armed){Q.filter(q=>q.s===st.s&&q.y===+st.y).forEach(q=>{delete rec[q.id];delete marks[q.id]});save();st.m="seq";save();anaOpen=false;build();render1();$("#paper").scrollIntoView({block:"start"})}
+    else{b.dataset.armed="1";b.textContent="한 번 더 누르면 이 회차 답을 비워요 (점수 기록·노트는 남음)"}
+    return}
+  if(b.dataset.drill){put("gc-drill",JSON.parse(b.dataset.drill));anaOpen=false;build();render1();$("#paper").scrollIntoView({block:"start",behavior:"smooth"});return}
+  if(b.dataset.hub){openHub(b.dataset.hub);return}
+  if(b.hasAttribute("data-notedone")){noteDone=!noteDone;renderPaper();return}
+  if(b.dataset.nd){const n=notes[b.dataset.nd];if(n){n.d=n.d?0:1;saveNotes();renderOMR();renderPaper()}return}
+  if(b.dataset.ndel){delete notes[b.dataset.ndel];saveNotes();renderOMR();renderPaper();return}
   if(b.hasAttribute("data-zoom")){const f=$("#fig");f.classList.toggle("zoom");b.textContent=f.classList.contains("zoom")?"원래 크기로":"문제지 크게 보기";return}
   if(b.hasAttribute("data-clear")){
     if(b.dataset.armed){Q.filter(q=>q.s===st.s).forEach(q=>delete rec[q.id]);save();build();render1()}
@@ -322,7 +485,11 @@ document.addEventListener("click",e=>{
   if(b.dataset.s2){st2.s=b.dataset.s2;render2()}
   if(b.dataset.y2){st2.y=+b.dataset.y2;render2()}
 });
-let saveT=null;
+let saveT=null,memoT=null;
+document.addEventListener("input",e=>{
+  const t=e.target.closest("textarea[data-memo]");if(!t)return;
+  const n=notes[t.dataset.memo];if(!n)return;n.m=t.value;clearTimeout(memoT);memoT=setTimeout(saveNotes,400);
+});
 document.addEventListener("input",e=>{
   const t=e.target.closest("textarea[data-draft]");if(!t)return;
   drafts[t.dataset.draft]=t.value;const c=document.getElementById("c-"+t.dataset.draft);if(c)c.textContent=t.value.length+"자";
