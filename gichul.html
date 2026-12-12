@@ -153,6 +153,9 @@ textarea{width:100%;min-height:160px;font:inherit;line-height:1.7;background:var
 .todo li .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
 .ins{margin:0;padding-left:1.1em;font-size:.88rem;display:flex;flex-direction:column;gap:4px;word-break:keep-all}
 .btn.sm{font-size:.78rem;padding:3px 10px}
+.lg summary{cursor:pointer;font-size:.84rem;color:var(--muted)}
+.lg ol{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-family:var(--f-mono);font-size:.78rem}
+.lg li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:4px}
 @media (max-width:520px){.omr-grid{grid-template-columns:repeat(8,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -236,8 +239,17 @@ let list=[],idx=0,picked=null;
 let notes=get("gc-note",{});        // "문제id-선지번호" -> {a:"auto"|"me", m:메모, d:외움, t}
 let hist=get("gc-hist",{});         // "과목-연도" -> [{d,sc}]  회차를 다 풀 때마다 점수 기록
 let marks={};                       // 문제id -> 지운 선지 번호 배열 (풀고 있는 동안만)
+// 풀이 로그: 문제id -> [{t:시각, p:고른 번호, ok, x:지운 선지}]  지우지 않고 계속 쌓는다. t=0은 로그 이전 기록
+let log=get("gc-log",null);
+if(!log){log={};Object.keys(rec).forEach(id=>{const r=rec[id];if(r&&r.p)log[id]=[{t:0,p:r.p,ok:r.ok,w:r.w||0}]});put("gc-log",log)}
+// 회차 새로 풀기: "과목-연도" -> 시작 시각. 답안지는 이 시각 뒤에 푼 것만 보여 준다(로그·마지막 결과는 그대로)
+let round=get("gc-round",{});
+const rkey=q=>q.s+"-"+q.y;
+const inRound=q=>{const r=rec[q.id];if(!r)return false;const t0=round[rkey(q)];return !t0||(r.t||0)>=t0};
 let anaOpen=false,noteDone=false;
 const saveNotes=()=>put("gc-note",notes);
+const fmtD=t=>{const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()}`};
+const fmtT=t=>{const d=new Date(t);return`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
 // "옳은 것은?"(1) / "옳지 않은 것은?"(-1) 문제에서 선지 하나가 맞는 문장인지 틀린 문장인지
 function truth(q,v){
@@ -252,16 +264,24 @@ function seg(el,items,cur,key){
 }
 let drill=null;
 function leave(){const q=list[idx];if(q&&picked!==null)delete marks[q.id]}
+// 마지막으로 보던 문제 위치: 다른 화면에 갔다 와도 그 문제부터 (섞기는 순서까지)
+const ctxKey=()=>drill?"d:"+(drill.label||drill.ids.join(",")):`${st.s}|${st.y}|${st.m}`;
+function restorePos(){
+  const ps=get("gc-pos",null);if(!ps||ps.ctx!==ctxKey())return;
+  if(ps.ord&&st.m==="shuf"&&!drill&&ps.ord.length===list.length){const m={};list.forEach(q=>m[q.id]=q);const o=ps.ord.map(id=>m[id]);if(o.every(Boolean))list=o}
+  const i=list.findIndex(q=>q.id===ps.cur);if(i>=0)idx=i;
+}
+function savePos(){if(!list.length)return;put("gc-pos",{ctx:ctxKey(),cur:list[idx].id,ord:st.m==="shuf"&&!drill?list.map(q=>q.id):null})}
 function build(){
   drill=get("gc-drill",null);
-  if(drill&&drill.ids&&drill.ids.length){list=Q.filter(q=>drill.ids.includes(q.id));idx=0;picked=null;return}
+  if(drill&&drill.ids&&drill.ids.length){list=Q.filter(q=>drill.ids.includes(q.id));idx=0;picked=null;restorePos();return}
   drill=null;
   let pool=Q.filter(q=>q.s===st.s&&(st.y==="all"||q.y===+st.y));
   if(st.m==="wrong")pool=pool.filter(q=>rec[q.id]&&!rec[q.id].ok);
   if(st.m==="new")pool=pool.filter(q=>!rec[q.id]);
   if(st.m==="note")pool=[];
   if(st.m==="shuf"){pool=pool.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}}
-  list=pool;idx=0;picked=null;
+  list=pool;idx=0;picked=null;restorePos();
 }
 function renderControls(){
   seg($("#subj"),SUBJ,st.s,"s");
@@ -274,16 +294,17 @@ function renderOMR(){
   let h="";
   for(const y of ys){
     const qs=Q.filter(q=>q.s===st.s&&q.y===y);
-    const done=qs.filter(q=>rec[q.id]).length, ok=qs.filter(q=>rec[q.id]&&rec[q.id].ok).length;
-    h+=`<div class="omr-head"><span>${y}년 ${KO[st.s]} 답안지</span><span>푼 문제 ${done}/40 · 맞힘 ${ok}${done?` (${Math.round(ok/done*100)}%)`:""}</span></div>`;
-    h+=`<div class="omr-grid">${qs.map(q=>{const r=rec[q.id];const c=r?(r.ok?"ok":"no"):"";
+    const rq=qs.filter(inRound),done=rq.length, ok=rq.filter(q=>rec[q.id].ok).length;
+    const r0=round[st.s+"-"+y];
+    h+=`<div class="omr-head"><span>${y}년 ${KO[st.s]} 답안지${r0?` · ${fmtD(r0)} 새로 시작`:""}</span><span>푼 문제 ${done}/40 · 맞힘 ${ok}${done?` (${Math.round(ok/done*100)}%)`:""}</span></div>`;
+    h+=`<div class="omr-grid">${qs.map(q=>{const r=inRound(q)?rec[q.id]:null;const c=r?(r.ok?"ok":"no"):"";
       return `<button type="button" class="cell ${c} ${q.id===cur?"cur":""}" data-jump="${q.id}" aria-label="${q.n}번${r?(r.ok?" 맞힘":" 틀림"):""}">${q.n}</button>`}).join("")}</div>`;
   }
   const all=Q.filter(q=>q.s===st.s), wr=all.filter(q=>rec[q.id]&&!rec[q.id].ok).length;
   const nn=Object.keys(notes).filter(k=>k.startsWith(ys.length===1?`${ys[0]}-${st.s}-`:"")&&k.split("-")[1]===st.s&&!notes[k].d).length;
   const one=st.y!=="all"&&!drill;
   h+=`<div class="omr-foot"><span>칸을 누르면 그 문제로 가요</span><span>${KO[st.s]} 틀린 문제 ${wr}개</span><span>선지 노트 ${nn}개</span>
-    ${one?`<button type="button" class="btn sm" data-ana style="margin-left:auto">${anaOpen?"분석 닫기":"회차 분석"}</button><button type="button" class="btn sm" data-restart>이 회차 처음부터</button>`:""}
+    ${one?`<button type="button" class="btn sm" data-ana style="margin-left:auto">${anaOpen?"분석 닫기":"회차 분석"}</button><button type="button" class="btn sm" data-restart>이 회차 새로 풀기</button>`:""}
     <button type="button" class="btn sm" data-clear ${one?"":'style="margin-left:auto"'}>이 과목 기록 지우기</button></div>`;
   $("#omr").innerHTML=h;
 }
@@ -305,6 +326,7 @@ function renderPaper(){
   if(st.m==="note"&&!drill){renderNotes();return}
   if(!list.length){
     p.innerHTML=`<div class="empty">${st.m==="wrong"?"틀린 문제가 없어요. 다른 방식으로 풀어 보세요.":st.m==="new"?"이 범위는 모두 풀었어요.":"문제가 없어요."}</div>`;return}
+  savePos();
   const q=list[idx], ans=picked!==null, mk=marks[q.id]||[];
   const isRight=v=>q.a===0||v===q.a;
   const row=q.o.every(o=>!o);
@@ -319,9 +341,13 @@ function renderPaper(){
       :`<button type="button" class="xk" data-strike="${v}" aria-pressed="${mk.includes(v)}" aria-label="${CIRC[i]} 선지 지우기">✕</button>`;
     return `<div class="optrow"><button type="button" class="opt ${c}" data-pick="${v}" ${ans?"disabled":""}><span class="k">${CIRC[i]}</span><span>${esc(o)}${tag}</span></button>${side}</div>`}).join("");
   const fb=ans?`<div class="verdict"><b class="${isRight(picked)?"r":"w"}">${isRight(picked)?"정답":"오답"}</b><span>${q.a===0?"이 문제는 최종 정답에서 전항 정답 처리됐어요.":`정답 ${CIRC[q.a-1]}`}${!isRight(picked)?" · 고른 선지는 선지 노트에 담았어요":""}</span></div>${q.x?`<div class="exp"><span class="tag">해설</span>${esc(q.x)}</div>`:""}`:"";
+  const lg=log[q.id]||[];
+  const lgH=ans&&lg.length?`<details class="lg"><summary>풀이 기록 ${lg.length}번 · 틀림 ${lg.reduce((a,e)=>a+(e.t?(e.ok?0:1):(e.w||0)),0)}번</summary><ol>${lg.slice().reverse().map(e=>e.t
+      ?`<li><span>${fmtT(e.t)}</span><span>${CIRC[e.p-1]||e.p} ${e.ok?"맞음":"틀림"}${e.x&&e.x.length?` · 지운 선지 ${e.x.map(v=>CIRC[v-1]).join("")}`:""}</span></li>`
+      :`<li><span>로그 이전</span><span>마지막 ${CIRC[e.p-1]||e.p} ${e.ok?"맞음":"틀림"}${e.w?` · 틀린 횟수 ${e.w}`:""}</span></li>`).join("")}</ol></details>`:"";
   const hint=ans?`<p class="hint">더 공부할 선지는 옆의 '노트'를 눌러 담아 두세요.</p>`:`<p class="hint">틀렸다고 생각하는 선지는 옆의 ✕로 지우면서 푸세요.</p>`;
   p.innerHTML=`<div class="meta"><span><b>${q.y}</b> ${KO[q.s]} ${q.n}번</span><span>${idx+1} / ${list.length}</span></div>
-    <div class="stem">${stemHTML(q)}</div><div class="opts${row?" row":""}">${opts}</div>${hint}${fb}
+    <div class="stem">${stemHTML(q)}</div><div class="opts${row?" row":""}">${opts}</div>${hint}${fb}${lgH}
     <div class="nav"><button type="button" class="btn" data-prev ${idx===0?"disabled":""}>← 이전</button><button type="button" class="btn primary" data-next ${idx>=list.length-1?"disabled":""}>다음 →</button></div>`;
 }
 /* ---------- 선지 노트 ---------- */
@@ -351,12 +377,12 @@ function renderNotes(){
 }
 /* ---------- 회차 분석 ---------- */
 const HUB={jomun:"jomun.html",trademap:"trademap.html",trade:"amgi.html#inco",nk:"nk.html",jr:"jeongri.html",gox:"gichul.html#ox"};
-function openHub(id){try{if(window.parent!==window&&parent.document.getElementById("frame")){parent.location.hash=id;return}}catch(e){}location.href=HUB[id]}
+function openHub(id){try{if(window.parent!==window&&parent.document.querySelector("iframe.page")){parent.location.hash=id;return}}catch(e){}location.href=HUB[id]}
 function renderAna(){
   const a=$("#ana");
   if(!anaOpen||st.y==="all"||drill){a.hidden=true;return}
   a.hidden=false;
-  const qs=Q.filter(q=>q.s===st.s&&q.y===+st.y),dn=qs.filter(q=>rec[q.id]),ok=dn.filter(q=>rec[q.id].ok);
+  const qs=Q.filter(q=>q.s===st.s&&q.y===+st.y),dn=qs.filter(inRound),ok=dn.filter(q=>rec[q.id].ok);
   if(dn.length<5){a.innerHTML=`<h3>${st.y}년 ${KO[st.s]} 분석</h3><p class="note" style="margin:0">5문제 이상 풀면 분석이 나와요. 지금 ${dn.length}문제.</p>`;return}
   const sc=Math.round(ok.length*2.5),full=dn.length===qs.length,rate=Math.round(ok.length/dn.length*100);
   const verdict=full?(sc<40?`<span class="bad">과락 (40점 미만)</span>`:sc<60?"과락은 넘었지만 평균 60점에 못 미침":"평균 60점 이상"):`푼 ${dn.length}문제 기준 정답률 ${rate}%`;
@@ -385,6 +411,8 @@ function renderAna(){
   const two=wr.filter(q=>(rec[q.id].x||[]).length>=3&&!(rec[q.id].x||[]).includes(q.a)).length;
   if(killed)ins.push(`<li>정답 선지를 ✕로 지우고 틀린 문제 ${killed}개. 확실하다고 믿은 지식이 틀렸다는 뜻이다. 이 문제들의 해설을 기본서와 대조하는 게 1순위다.</li>`);
   if(two)ins.push(`<li>둘 중 하나까지 좁혔다가 틀린 문제 ${two}개. 개념은 아는데 마지막 구분이 흐리다. 선지 노트에서 두 선지를 나란히 비교해 적는다.</li>`);
+  const rep2=wr.filter(q=>{const l=log[q.id]||[];return l.slice(0,-1).some(e=>e.t?!e.ok:e.w>0||e.ok===false)}).length;
+  if(rep2)ins.push(`<li>전에도 틀렸던 문제를 또 틀림 ${rep2}개. 해설을 읽고 넘어가는 걸로는 안 남는다는 뜻이다. 선지 노트 메모 칸에 맞는 문장을 직접 써 둔다.</li>`);
   const anyX=dn.some(q=>rec[q.id].x&&rec[q.id].x.length);
   if(!anyX&&wr.length)ins.push(`<li>다음 회차부터는 틀렸다고 보는 선지를 ✕로 지우며 풀어 보자. 그래야 '착각'과 '헷갈림'을 나눠서 분석할 수 있다.</li>`);
   a.innerHTML=`<h3>${st.y}년 ${KO[st.s]} 분석</h3>
@@ -393,7 +421,7 @@ function renderAna(){
     ${todo?`<div><h3 style="margin-bottom:8px">다음에 공부할 것</h3><ol class="todo">${todo}</ol></div>`:`<p style="margin:0">틀린 문제가 없다. 다음 회차로 넘어간다.</p>`}
     ${ins.length?`<div><h3 style="margin-bottom:6px">푸는 습관</h3><ul class="ins">${ins.join("")}</ul></div>`:""}
     <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">${wr.length?`<button type="button" class="btn sm" data-drill='${JSON.stringify({ids:wr.map(q=>q.id),label:`${st.y} ${KO[st.s]} 틀린 문제`})}'>이 회차 틀린 문제만 다시</button>`:""}<button type="button" class="btn sm" data-m="note">선지 노트 보기</button></div>
-    <p class="note" style="margin:0">문제마다 마지막으로 푼 결과 기준이에요. 주제는 관세법은 조문 연결, 다른 과목은 낱말로 나눠서 몇 문제는 엉뚱한 칸에 들어갈 수 있어요.</p>`;
+    <p class="note" style="margin:0">${round[st.s+"-"+st.y]?`${fmtD(round[st.s+"-"+st.y])}에 새로 시작한 풀이 기준이에요.`:"문제마다 마지막으로 푼 결과 기준이에요."} 주제는 관세법은 조문 연결, 다른 과목은 낱말로 나눠서 몇 문제는 엉뚱한 칸에 들어갈 수 있어요.</p>`;
 }
 function render1(){
   renderControls();
@@ -417,13 +445,14 @@ document.addEventListener("click",e=>{
     const i=m.indexOf(v);if(i<0)m.push(v);else m.splice(i,1);renderPaper();return}
   if(b.dataset.pick&&picked===null){
     const q=list[idx];picked=+b.dataset.pick;const ok=q.a===0||picked===q.a;
-    const before=Q.filter(x=>x.s===q.s&&x.y===q.y&&rec[x.id]).length;
-    const r=rec[q.id]||{w:0};r.p=picked;r.ok=ok;if(!ok)r.w=(r.w||0)+1;r.x=(marks[q.id]||[]).slice();rec[q.id]=r;
+    const yq=Q.filter(x=>x.s===q.s&&x.y===q.y),before=yq.filter(inRound).length;
+    const now=Date.now(),r=rec[q.id]||{w:0};r.p=picked;r.ok=ok;if(!ok)r.w=(r.w||0)+1;r.x=(marks[q.id]||[]).slice();r.t=now;rec[q.id]=r;
+    (log[q.id]=log[q.id]||[]).push({t:now,p:picked,ok,x:r.x});put("gc-log",log);
     if(!ok&&q.a){const k=q.id+"-"+picked;if(!notes[k])notes[k]={a:"auto",m:"",d:0,t:Date.now()};else notes[k].d=0;saveNotes()}
     save();
-    const after=Q.filter(x=>x.s===q.s&&x.y===q.y&&rec[x.id]).length,tot=Q.filter(x=>x.s===q.s&&x.y===q.y).length;
+    const after=yq.filter(inRound).length,tot=yq.length;
     if(after===tot&&before<tot&&!drill&&st.y!=="all"){
-      const hk=q.s+"-"+q.y;hist[hk]=hist[hk]||[];hist[hk].push({d:today(),sc:Math.round(Q.filter(x=>x.s===q.s&&x.y===q.y&&rec[x.id].ok).length*2.5)});put("gc-hist",hist);
+      const hk=q.s+"-"+q.y;hist[hk]=hist[hk]||[];hist[hk].push({d:today(),sc:Math.round(yq.filter(x=>inRound(x)&&rec[x.id].ok).length*2.5)});put("gc-hist",hist);
       anaOpen=true;renderOMR();renderAna();renderPaper();setTimeout(()=>$("#ana").scrollIntoView({block:"start",behavior:"smooth"}),60);return}
     renderOMR();renderPaper();return}
   if(b.dataset.note){const q=list[idx],k=q.id+"-"+b.dataset.note;
@@ -432,8 +461,9 @@ document.addEventListener("click",e=>{
   if(b.hasAttribute("data-prev")){if(idx>0){leave();idx--;picked=null;renderOMR();renderPaper()}return}
   if(b.hasAttribute("data-ana")){anaOpen=!anaOpen;renderOMR();renderAna();if(anaOpen)$("#ana").scrollIntoView({block:"start",behavior:"smooth"});return}
   if(b.hasAttribute("data-restart")){
-    if(b.dataset.armed){Q.filter(q=>q.s===st.s&&q.y===+st.y).forEach(q=>{delete rec[q.id];delete marks[q.id]});save();st.m="seq";save();anaOpen=false;build();render1();$("#paper").scrollIntoView({block:"start"})}
-    else{b.dataset.armed="1";b.textContent="한 번 더 누르면 이 회차 답을 비워요 (점수 기록·노트는 남음)"}
+    if(b.dataset.armed){round[st.s+"-"+st.y]=Date.now();put("gc-round",round);marks={};st.m="seq";save();anaOpen=false;
+      try{localStorage.removeItem("gc-pos")}catch(_){}build();render1();$("#paper").scrollIntoView({block:"start"})}
+    else{b.dataset.armed="1";b.textContent="한 번 더 누르면 빈 답안지로 시작 (풀이 로그·노트·점수는 그대로)"}
     return}
   if(b.dataset.drill){put("gc-drill",JSON.parse(b.dataset.drill));anaOpen=false;build();render1();$("#paper").scrollIntoView({block:"start",behavior:"smooth"});return}
   if(b.dataset.hub){openHub(b.dataset.hub);return}
