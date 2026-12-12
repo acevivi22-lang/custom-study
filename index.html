@@ -222,7 +222,6 @@ details.w summary::-webkit-details-marker{display:none}
     </div>
   </section>
   <section class="view" id="study" hidden><div class="lib" id="lib"></div></section>
-  <iframe class="page" id="frame" title="연습장" hidden></iframe>
 </main>
 <footer class="tabs"><nav id="tabs" aria-label="탭"></nav></footer>
 
@@ -472,10 +471,23 @@ function renderTabs(){
   const active=tabNow();
   $("#tabs").innerHTML=TABS.map(t=>`<button type="button" data-tab="${t.k}" aria-label="${t.t}" ${t.k===active?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${t.svg}</svg></button>`).join("");
 }
-let loadedPage="";
+// 연습장 화면은 페이지마다 iframe 하나씩 띄워 두고 숨겼다 보였다 한다.
+// 다른 화면에 갔다 와도 보던 문제·스크롤·입력이 그대로 남는다. 최근 4개까지만 남기고 오래된 것부터 닫는다.
+const FRAME_MAX=4,frameOrder=[];
+function frameFor(page,src){
+  let f=[...document.querySelectorAll("iframe.page")].find(x=>x.dataset.page===page);
+  if(f){const h=src.split("#")[1]||"";try{if(f.contentWindow.location.hash.slice(1)!==h)f.contentWindow.location.hash=h}catch(e){f.src=src}}
+  else{
+    f=document.createElement("iframe");f.className="page";f.title="연습장";f.dataset.page=page;
+    f.addEventListener("load",()=>syncTheme(f));$("main").appendChild(f);f.src=src;
+  }
+  const i=frameOrder.indexOf(page);if(i>=0)frameOrder.splice(i,1);frameOrder.push(page);
+  while(frameOrder.length>FRAME_MAX){const old=frameOrder.shift();const o=document.querySelector(`iframe.page[data-page="${old}"]`);if(o)o.remove()}
+  return f;
+}
 function route(){
-  const id=current(),f=$("#frame"),top=$("#top"),chips=$("#chips");
-  ["home","study"].forEach(v=>$("#"+v).hidden=true);f.hidden=true;
+  const id=current(),top=$("#top"),chips=$("#chips");
+  ["home","study"].forEach(v=>$("#"+v).hidden=true);document.querySelectorAll("iframe.page").forEach(x=>x.hidden=true);
   if(id==="home"||id==="study"){
     $("#"+id).hidden=false;top.classList.remove("mod");$("#back").hidden=true;chips.hidden=true;
     $("#title").textContent=id==="home"?"광야":"공부";
@@ -483,9 +495,7 @@ function route(){
     renderTabs();wDday(P.today());return;
   }
   const m=MODS.find(x=>x.id===id),page=m.src.split("#")[0];
-  f.hidden=false;
-  if(page===loadedPage&&f.contentWindow){f.contentWindow.location.hash=m.src.split("#")[1]||""}
-  else{loadedPage=page;f.src=m.src}
+  frameFor(page,m.src).hidden=false;
   const tab=tabOf(m.g);
   top.classList.toggle("mod",tab==="s");$("#back").hidden=tab!=="s";
   $("#title").textContent=tab==="p"?"계획":tab==="a"?"질문":m.t;
@@ -513,7 +523,6 @@ onDate("#examdate","hub-exam");onDate("#examdate2","hub-exam2");onDate("#wilddat
 
 // 모든 연습장은 다크로
 function syncTheme(fr){try{fr.contentDocument.documentElement.setAttribute("data-theme","dark")}catch(e){}}
-$("#frame").addEventListener("load",()=>syncTheme($("#frame")));
 window.addEventListener("hashchange",route);
 window.addEventListener("focus",()=>{if(current()==="home")renderHome();renderTabs()});
 window.addEventListener("storage",()=>{const id=current();if(id==="home")renderHome();if(id==="study")renderLib();renderTabs()});
