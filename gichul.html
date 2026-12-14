@@ -69,6 +69,8 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 .box p{margin:0;word-break:keep-all;overflow-wrap:anywhere}
 .figwrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
 .figwrap img{display:block;width:100%;max-width:100%;filter:var(--img-filter)}
+.figwrap.fail img{display:none}
+.figfail{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;font-size:.9rem;color:var(--muted,#666)}
 .figwrap.zoom img{width:180%;max-width:none}
 .opts{display:grid;gap:7px}
 .opt{font:inherit;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:10px 12px;cursor:pointer;display:grid;grid-template-columns:1.6em 1fr;gap:6px;align-items:baseline;word-break:keep-all;overflow-wrap:anywhere}
@@ -312,7 +314,7 @@ function stemHTML(q){
   let h="",first=true;
   if(q.img){
     const lead=q.q[0]&&q.q[0][0]==="p"?q.q[0][1]:"";
-    return `<div class="figwrap" id="fig"><img src="${q.img}" alt="${esc(q.n+"번 "+lead)}" loading="lazy"></div>
+    return `<div class="figwrap" id="fig"><img src="${q.img}" alt="${esc(q.n+"번 "+lead)}" decoding="async"></div>
       <div class="bar"><button type="button" class="btn" data-zoom style="font-size:.8rem;padding:3px 10px">문제지 크게 보기</button></div>`;
   }
   for(const [t,v] of q.q){
@@ -321,6 +323,16 @@ function stemHTML(q){
   }
   return h;
 }
+// 문제 그림(스캔한 문제지)이 한 번에 안 받아지면 두 번 더 받아 보고, 그래도 안 되면 다시 받기 버튼을 보여 준다
+document.addEventListener("error",e=>{
+  const im=e.target;if(!im||im.tagName!=="IMG"||!im.closest("#fig"))return;
+  const n=+(im.dataset.try||0),base=im.getAttribute("src").split("?")[0];
+  if(n<2){im.dataset.try=n+1;setTimeout(()=>{im.src=base+"?r="+Date.now()},500*(n+1));return}
+  const w=im.closest("#fig");w.classList.add("fail");
+  w.insertAdjacentHTML("beforeend",`<div class="figfail">문제 그림을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 받아 보세요.<button type="button" class="btn sm" data-reimg="${esc(base)}">다시 받기</button></div>`);
+},true);
+// 다음 두 문제 그림을 미리 받아 둔다 (넘길 때 바로 보이고, 오프라인용 저장도 된다)
+function prefetchImgs(){for(const q of [list[idx+1],list[idx+2]])if(q&&q.img){const i=new Image();i.src=q.img}}
 function renderPaper(){
   const p=$("#paper");
   if(st.m==="note"&&!drill){renderNotes();return}
@@ -349,6 +361,7 @@ function renderPaper(){
   p.innerHTML=`<div class="meta"><span><b>${q.y}</b> ${KO[q.s]} ${q.n}번</span><span>${idx+1} / ${list.length}</span></div>
     <div class="stem">${stemHTML(q)}</div><div class="opts${row?" row":""}">${opts}</div>${hint}${fb}${lgH}
     <div class="nav"><button type="button" class="btn" data-prev ${idx===0?"disabled":""}>← 이전</button><button type="button" class="btn primary" data-next ${idx>=list.length-1?"disabled":""}>다음 →</button></div>`;
+  prefetchImgs();
 }
 /* ---------- 선지 노트 ---------- */
 function renderNotes(){
@@ -470,6 +483,7 @@ document.addEventListener("click",e=>{
   if(b.hasAttribute("data-notedone")){noteDone=!noteDone;renderPaper();return}
   if(b.dataset.nd){const n=notes[b.dataset.nd];if(n){n.d=n.d?0:1;saveNotes();renderOMR();renderPaper()}return}
   if(b.dataset.ndel){delete notes[b.dataset.ndel];saveNotes();renderOMR();renderPaper();return}
+  if(b.dataset.reimg){const w=$("#fig");if(w){w.classList.remove("fail");w.querySelector(".figfail")?.remove();const im=w.querySelector("img");im.dataset.try="0";im.src=b.dataset.reimg+"?r="+Date.now()}return}
   if(b.hasAttribute("data-zoom")){const f=$("#fig");f.classList.toggle("zoom");b.textContent=f.classList.contains("zoom")?"원래 크기로":"문제지 크게 보기";return}
   if(b.hasAttribute("data-clear")){
     if(b.dataset.armed){Q.filter(q=>q.s===st.s).forEach(q=>delete rec[q.id]);save();build();render1()}
