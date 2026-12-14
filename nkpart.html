@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>내국소비세 파트별</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>(function(){if(window.self===window.top)return;var r=document.documentElement;r.classList.add("embed");try{var t=parent.document.documentElement.getAttribute("data-theme");if(t)r.setAttribute("data-theme",t)}catch(e){}})();</script>
+<style>
+/* Layout: 세목 칩 → 단원 카드 목록. 카드를 펼치면 핵심 정리·함정·관련 기출 목록, 아래에 기출 풀기 버튼 */
+:root{
+  color-scheme:light;
+  --bg:#eef1f4; --surface:#fff; --ink:#18212b; --muted:#5b6876; --line:#d5dbe2;
+  --accent:#1f4e79; --accent-soft:#dbe6f1; --mark:#fff1a8; --mark-ink:#5a4a00; --stamp:#b3261e; --ok:#3f5a3a;
+  --f-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+[hidden]{display:none!important}
+.wrap{max-width:820px;margin:0 auto;padding-block:16px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:12px}
+html.embed .wrap>header{display:none}
+header h1{margin:0;font-size:1.3rem}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:8px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.chip,.btn{font:inherit;font-size:.86rem;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"],.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sp{flex:1}
+.sum{font-size:.84rem;color:var(--muted);margin:0;word-break:keep-all}
+.law{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);letter-spacing:.04em;margin:10px 0 0}
+.unit{scroll-margin-top:96px;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+.uh{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;padding:12px 14px;cursor:pointer}
+.uh:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.uh .t{font-weight:700;word-break:keep-all}
+.uh .o{grid-column:1/2;font-size:.85rem;color:var(--muted);word-break:keep-all}
+.uh .n{grid-row:1/3;grid-column:2;text-align:right;font-family:var(--f-mono);font-size:.78rem;color:var(--muted);align-self:center;line-height:1.4}
+.uh .n b{display:block;font-size:1rem;color:var(--ink)}
+.bar{grid-column:1/3;height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:6px;display:flex}
+.bar i{display:block;height:100%}
+.bar .ok{background:var(--ok)}.bar .ng{background:var(--stamp)}
+.body{border-top:1px solid var(--line);padding:12px 14px 14px;display:flex;flex-direction:column;gap:12px}
+.body h3{margin:0;font-size:.82rem;color:var(--muted);font-weight:700}
+ul.pts{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+ul.pts li{word-break:keep-all;overflow-wrap:anywhere;font-size:.93rem}
+ul.trap li::marker{content:"✕  ";color:var(--stamp)}
+.k{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:0 3px;font-weight:700}
+.hide .k{color:transparent;background:var(--line);cursor:pointer;user-select:none}
+.hide .k.open{color:var(--mark-ink);background:var(--mark)}
+.warn{color:var(--stamp);font-size:.8em}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts .btn{border-radius:6px;color:var(--ink)}
+.acts .btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.acts .btn:disabled{opacity:.4;cursor:default}
+.yrs{display:flex;gap:4px;flex-wrap:wrap;font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+.yrs span{border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+.yrs span.z{opacity:.35}
+ol.qs{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+ol.qs li+li{border-top:1px solid var(--line)}
+ol.qs button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:5.4em 1.2em 1fr;gap:8px;width:100%;padding:8px 10px;cursor:pointer;font-size:.86rem;align-items:baseline}
+ol.qs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+ol.qs .id{font-family:var(--f-mono);font-size:.76rem;color:var(--muted)}
+ol.qs .s{text-align:center;font-weight:700}
+ol.qs .s.ok{color:var(--ok)}ol.qs .s.ng{color:var(--stamp)}ol.qs .s.no{color:var(--line)}
+ol.qs .q{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.foot{font-size:.8rem;color:var(--muted);word-break:keep-all}
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+  <header><h1>내국소비세 파트별</h1></header>
+  <div class="top">
+    <div class="row" id="laws"></div>
+    <div class="row">
+      <button class="btn" id="sort" type="button" aria-pressed="false">약한 파트 먼저</button>
+      <button class="btn" id="hide" type="button" aria-pressed="false">숫자 가리기</button>
+      <span class="sp"></span>
+      <button class="btn" id="fold" type="button">모두 접기</button>
+    </div>
+  </div>
+  <p class="sum" id="sum"></p>
+  <main id="list"></main>
+  <p class="foot">기출은 2020~2026년 내국소비세 280문제를 문제 머리말로 나눴어요. 한 문제가 두 파트에 걸치면 더 가까운 쪽에 넣었어요. 노란 칸은 시험에 나오는 숫자·단어이고, ⚠ 표시는 개정이 잦은 항목이라 시험 전에 최신 법령으로 확인하세요. 정답 기록은 1차 기출 탭과 같이 써요.</p>
+</div>
+<script src="gichul-data.js"></script>
+<script src="nkpart-data.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const U=window.NKP||[];
+const QM={};(window.Q1||[]).forEach(q=>{if(q.s==="nk")QM[q.id]=q});
+const LAWS=["전체","부가세","개소세","주세"];
+const LAWNOTE={"부가세":"부가가치세 · 매년 1~30번","개소세":"개별소비세 · 매년 31~36번","주세":"주세 · 매년 37~40번"};
+const YEARS=[2020,2021,2022,2023,2024,2025,2026];
+let st=Object.assign({law:"전체",weak:false,hide:false,open:[]},get("nkp-state",{}));
+const save=()=>put("nkp-state",st);
+
+function fmt(s){return esc(s).replace(/\{\{(.+?)\}\}/g,'<span class="k">$1</span>').replace(/⚠/g,'<span class="warn" title="개정 확인">⚠</span>')}
+function stem(q){const p=(q.q||[]).find(x=>x[0]==="p");return p?p[1]:""}
+function stat(u,rec){
+  let done=0,ok=0;const wrong=[],fresh=[];
+  for(const id of u.ids){const r=rec[id];if(r){done++;if(r.ok)ok++;else wrong.push(id)}else fresh.push(id)}
+  return {n:u.ids.length,done,ok,wrong,fresh,rate:done?ok/done:null};
+}
+// 약한 순: 틀린 비율 높은 순 → 안 푼 비율 높은 순 → 기출 많은 순
+function weakKey(s){return [s.rate===null?0.5:1-s.rate, s.fresh.length/s.n, s.n]}
+
+function render(){
+  const rec=get("gc-v1",{});
+  document.body.classList.toggle("hide",st.hide);
+  $("#hide").setAttribute("aria-pressed",st.hide);
+  $("#sort").setAttribute("aria-pressed",st.weak);
+  $("#laws").innerHTML=LAWS.map(l=>{
+    const n=U.filter(u=>l==="전체"||u.law===l).reduce((a,u)=>a+u.ids.length,0);
+    return `<button type="button" class="chip" data-law="${l}" aria-pressed="${st.law===l}">${l} ${n}</button>`}).join("");
+  let list=U.filter(u=>st.law==="전체"||u.law===st.law).map(u=>({u,s:stat(u,rec)}));
+  const all=list.reduce((a,x)=>({n:a.n+x.s.n,d:a.d+x.s.done,o:a.o+x.s.ok}),{n:0,d:0,o:0});
+  $("#sum").textContent=`매년 40문제 = 부가세 30 · 개소세 6 · 주세 4. ${st.law==="전체"?"전체":st.law} ${all.n}문제 중 ${all.d}문제 풀었고 ${all.o}문제 맞혔어요.`;
+  if(st.weak)list.sort((a,b)=>{const x=weakKey(a.s),y=weakKey(b.s);return y[0]-x[0]||y[1]-x[1]||y[2]-x[2]});
+  let html="",last="";
+  for(const {u,s} of list){
+    if(!st.weak&&u.law!==last){html+=`<p class="law">${esc(LAWNOTE[u.law])}</p>`;last=u.law}
+    const open=st.open.includes(u.id);
+    const pOk=s.n?s.ok/s.n*100:0,pNg=s.n?(s.done-s.ok)/s.n*100:0;
+    html+=`<section class="unit" id="u-${u.id}">
+      <button type="button" class="uh" data-u="${u.id}" aria-expanded="${open}">
+        <span class="t">${esc(u.t)}</span>
+        <span class="n"><b>${s.n}</b>${s.done?`${s.ok}/${s.done}`:"안 풂"}</span>
+        <span class="o">${esc(u.one)}</span>
+        <span class="bar"><i class="ok" style="width:${pOk}%"></i><i class="ng" style="width:${pNg}%"></i></span>
+      </button>
+      ${open?body(u,s,rec):""}
+    </section>`;
+  }
+  $("#list").innerHTML=html;
+}
+function body(u,s,rec){
+  const byY={};u.ids.forEach(id=>{const y=+id.slice(0,4);byY[y]=(byY[y]||0)+1});
+  const yrs=YEARS.map(y=>`<span class="${byY[y]?"":"z"}">${String(y).slice(2)}·${byY[y]||0}</span>`).join("");
+  const qs=u.ids.map(id=>{
+    const q=QM[id],r=rec[id],[y,,n]=id.split("-");
+    const mk=r?(r.ok?'<span class="s ok">○</span>':'<span class="s ng">✕</span>'):'<span class="s no">·</span>';
+    return `<li><button type="button" data-q="${id}" data-unit="${u.id}"><span class="id">${y} ${n}번</span>${mk}<span class="q">${esc(q?stem(q):id)}</span></button></li>`}).join("");
+  return `<div class="body">
+    <div><h3>핵심 정리</h3><ul class="pts">${u.pts.map(p=>`<li>${fmt(p)}</li>`).join("")}</ul></div>
+    <div><h3>기출 함정</h3><ul class="pts trap">${u.trap.map(p=>`<li>${fmt(p)}</li>`).join("")}</ul></div>
+    <div class="acts">
+      <button type="button" class="btn main" data-go="all" data-unit="${u.id}">기출 ${s.n}문제 풀기</button>
+      <button type="button" class="btn" data-go="wrong" data-unit="${u.id}" ${s.wrong.length?"":"disabled"}>틀린 것 ${s.wrong.length}</button>
+      <button type="button" class="btn" data-go="fresh" data-unit="${u.id}" ${s.fresh.length?"":"disabled"}>안 푼 것 ${s.fresh.length}</button>
+    </div>
+    <div><h3>연도별 출제 (연도·문항 수)</h3><div class="yrs">${yrs}</div></div>
+    <div><h3>관련 기출 · 누르면 그 문제부터</h3><ol class="qs">${qs}</ol></div>
+  </div>`;
+}
+function go(u,kind,cur){
+  const rec=get("gc-v1",{}),s=stat(u,rec);
+  const ids=kind==="wrong"?s.wrong:kind==="fresh"?s.fresh:u.ids;
+  if(!ids.length)return;
+  const label=`내국소비세 · ${u.t}${kind==="wrong"?" (틀린 것)":kind==="fresh"?" (안 푼 것)":""}`;
+  put("gc-drill",{label,ids});
+  put("gc-state",Object.assign(get("gc-state",{}),{s:"nk"}));
+  if(cur)put("gc-pos",{ctx:"d:"+label,cur,ord:null});else{try{localStorage.removeItem("gc-pos")}catch(_){}}
+  try{if(window.parent!==window&&parent.document.querySelector("iframe.page")){parent.location.hash="gc1";return}}catch(_){}
+  location.href="gichul.html#p1";
+}
+document.addEventListener("click",e=>{
+  const k=e.target.closest(".hide .k");if(k){k.classList.toggle("open");return}
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.law){st.law=b.dataset.law;save();render();return}
+  if(b.id==="sort"){st.weak=!st.weak;save();render();return}
+  if(b.id==="hide"){st.hide=!st.hide;save();render();return}
+  if(b.id==="fold"){st.open=[];save();render();return}
+  if(b.dataset.u){const id=b.dataset.u;st.open=st.open.includes(id)?st.open.filter(x=>x!==id):[...st.open,id];save();render();
+    if(st.open.includes(id))document.getElementById("u-"+id)?.scrollIntoView({block:"start"});return}
+  const u=U.find(x=>x.id===b.dataset.unit);if(!u)return;
+  if(b.dataset.go){go(u,b.dataset.go);return}
+  if(b.dataset.q){go(u,"all",b.dataset.q);return}
+});
+window.addEventListener("pageshow",render);
+
+window.addEventListener("storage",e=>{if(e.key==="gc-v1")render()});
+render();
+</script>
+</body>
+</html>

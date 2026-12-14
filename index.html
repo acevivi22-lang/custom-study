@@ -244,6 +244,7 @@ const MODS=[
  {id:"jomun",g:1,t:"관세법 3단·중요도",ic:"三",src:"jomun.html",d:"법·시행령·시행규칙을 한 줄로 연결, 기출·연결도·함정·최근 개정으로 매긴 A·B·C 등급, 내 오답 표시"},
  {id:"sy",g:1,t:"관세법 세율",ic:"率",src:"seyul.html",d:"세율 적용 순서 맞히기, 탄력관세 12종 비교표(칸 가리기), 칸 맞히기 퀴즈"},
  {id:"nk",g:1,t:"내국소비세",ic:"稅",src:"nk.html",d:"부가세·개소세·주세 구조 지도, 돈 흐름, 수입 세금 계산, OX"},
+ {id:"nkp",g:1,t:"내국소비세 파트별",ic:"部",src:"nkpart.html",d:"부가세 12·개소세 4·주세 3파트 요약·함정, 파트별 기출 280문제 풀기"},
  {id:"trade",g:1,t:"무역영어",ic:"E",src:"amgi.html#inco",d:"인코텀즈 2020, UCP 600, CISG, 무역 용어"},
  {id:"trademap",g:1,t:"무역영어 지도",ic:"航",src:"trademap.html",d:"인코텀즈 11개 규칙 항로, 규칙 맞히기, 국제규범 카드"},
  {id:"hs",g:2,t:"관세율표",ic:"HS",src:"amgi.html#hs",d:"류 번호 ↔ 품목명 양방향, 부별 범위 선택, 전체 표"},
@@ -291,6 +292,7 @@ function prog(m,s){
     case "lawmap":{const n=Object.keys(get("law-srs",{})).length;return {t:`플래시카드 ${n} / 77장`,n,max:"77"}}
     case "trademap":{const g=get("inco-score",{ok:0,n:0});return {t:g.n?`규칙 맞히기 ${g.ok}/${g.n}`:"인코텀즈 11개 규칙"}}
     case "nk":return {t:`OX ${s.nkDone} · 틀림 ${s.nkWrong}`};
+    case "nkp":{gc=get("gc-v1",{});let d=0,o=0;for(const k in gc)if(k.includes("-nk-")){d++;if(gc[k].ok)o++}return {t:d?`19파트 · 풀이 ${d}/280 · 맞힘 ${o}`:"19파트 · 기출 280문제",n:d,max:"280"}}
     case "tc":return {t:`백지 복원 90% 이상 ${s.tcDone} / 10`,n:s.tcDone,max:"10"};
     case "sy":{const g=get("sy-score",{ok:0,n:0});return {t:g.n?`칸 맞히기 ${g.ok}/${g.n}`:"탄력관세 12종 비교"}}
     case "hsm":{const r=get("hsm-srs",{}),k=Object.keys(r),td=P.key(new Date()),due=k.filter(x=>r[x].b===0||r[x].d<td||(r[x].d===td&&Date.now()-r[x].t>108e5)).length;return {t:k.length?`익힌 묶음 ${k.length} / 108${due?` · 오늘 복습 ${due}`:""}`:"21부 97류 · 호와 주",n:k.length,max:"108"}}
