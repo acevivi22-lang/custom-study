@@ -376,7 +376,7 @@ function renderNotes(){
     </div>`}).join("");
 }
 /* ---------- 회차 분석 ---------- */
-const HUB={jomun:"jomun.html",trademap:"trademap.html",trade:"amgi.html#inco",nk:"nk.html",jr:"jeongri.html",gox:"gichul.html#ox"};
+const HUB={jomun:"jomun.html",trademap:"trademap.html",trade:"amgi.html#inco",nk:"nk.html",nkp:"nkpart.html",jr:"jeongri.html",gox:"gichul.html#ox"};
 function openHub(id){try{if(window.parent!==window&&parent.document.querySelector("iframe.page")){parent.location.hash=id;return}}catch(e){}location.href=HUB[id]}
 function renderAna(){
   const a=$("#ana");
@@ -599,6 +599,8 @@ function view(){
   else if(two)render2();else{const d=get("gc-drill",null);if(JSON.stringify(d)!==JSON.stringify(drill))build();render1();}
 }
 window.addEventListener("hashchange",view);
+// 다른 탭(내국소비세 파트별·관세법 지도)이 "관련 기출 풀기"로 gc-drill을 바꾸면, 이미 열려 있는 이 화면도 새 묶음으로 다시 만든다
+window.addEventListener("storage",e=>{if(e.key!=="gc-drill"&&e.key!=="gc-pos")return;if(location.hash.slice(1)==="p2"||location.hash.slice(1)==="ox")return;build();render1()});
 build();build3();tick();view();
 </script>
 </body>
